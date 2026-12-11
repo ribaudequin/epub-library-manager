@@ -90,9 +90,6 @@ const $ = (sel) => document.querySelector(sel);
 // code from SUPPORTED_LOCALES. Absent means 'auto'.
 const LOCALE_STORAGE_KEY = 'locale';
 const LOCALE_AUTO = 'auto';
-// Replaced by t('settings_language_auto') in phase 6.
-const LANGUAGE_AUTO_LABEL = 'Automatic (system)';
-
 function getStoredLocale() {
   try {
     return localStorage.getItem(LOCALE_STORAGE_KEY) || LOCALE_AUTO;
@@ -139,7 +136,7 @@ function buildLanguageSelect() {
   select.innerHTML = '';
   const auto = document.createElement('option');
   auto.value = LOCALE_AUTO;
-  auto.textContent = LANGUAGE_AUTO_LABEL;
+  auto.textContent = window.i18n.t('settings_language_auto');
   select.appendChild(auto);
   for (const [code, meta] of Object.entries(window.i18n.SUPPORTED_LOCALES)) {
     const opt = document.createElement('option');
@@ -166,6 +163,9 @@ function setLocaleAndRefresh(locale) {
   buildLanguageSelect();
   syncLanguageSelect();
   syncThemeSelect();
+  // The empty state is not rebuilt by renderSeriesGrid(), so without this a
+  // language change leaves the old language behind the new UI.
+  updateEmptyStateStrings();
 
   // Text that is not rebuilt by updateUI() lives in the rendered views.
   if (detailSeriesId) {
@@ -277,6 +277,35 @@ function updateUI() {
   if (copySolBtn) copySolBtn.setAttribute('aria-label', t('btn_copy') + ' SOL');
   const aboutGithubText = $('#about-github-text');
   if (aboutGithubText) aboutGithubText.textContent = t('about_github_link');
+
+  // Settings modal
+  const settingsLabel = t('btn_settings');
+  const settingsBtn = $('#settings-btn');
+  if (settingsBtn) {
+    settingsBtn.setAttribute('aria-label', settingsLabel);
+    settingsBtn.setAttribute('title', settingsLabel);
+  }
+  const settingsClose = $('#btn-settings-close');
+  if (settingsClose) {
+    settingsClose.textContent = '×';
+    settingsClose.setAttribute('aria-label', t('settings_close_aria'));
+  }
+  const settingsText = {
+    '#settings-title': 'settings_title',
+    '#settings-appearance-title': 'settings_appearance_title',
+    '#settings-theme-label': 'settings_theme_label',
+    '#settings-language-title': 'settings_language_title',
+    '#settings-language-label': 'settings_language_label',
+    '#settings-about-title': 'settings_about_title',
+    '#settings-about-open-text': 'settings_about_open',
+    '#settings-saved-note': 'settings_saved_note',
+  };
+  for (const [sel, key] of Object.entries(settingsText)) {
+    const el = $(sel);
+    if (el) el.textContent = t(key);
+  }
+  if ($('#opt-theme-dark')) $('#opt-theme-dark').textContent = t('settings_theme_dark');
+  if ($('#opt-theme-light')) $('#opt-theme-light').textContent = t('settings_theme_light');
 
   // App title in header
   const appTitleEl = $('#app-title');
