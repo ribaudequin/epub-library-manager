@@ -126,13 +126,6 @@ function updateUI() {
   if ($('#sort-label')) $('#sort-label').textContent = t('sort_label');
 
   // Header buttons
-  const themeBtn = $('#btn-theme-toggle');
-  if (themeBtn) {
-    const label = document.documentElement.getAttribute('data-theme') === 'dark'
-      ? t('theme_toggle_light') : t('theme_toggle_dark');
-    themeBtn.setAttribute('aria-label', label);
-    themeBtn.setAttribute('title', label);
-  }
   const statsBtn = $('#btn-stats');
   if (statsBtn) {
     statsBtn.textContent = '📊';
@@ -219,18 +212,15 @@ function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   localStorage.setItem('theme', theme);
   if (window.api && window.api.setWindowTheme) window.api.setWindowTheme(theme);
-  const btn = document.getElementById('btn-theme-toggle');
-  if (btn) {
-    btn.textContent = theme === 'dark' ? '☀️' : '🌙';
-    const label = window.i18n ? (theme === 'dark' ? window.i18n.t('theme_toggle_light') : window.i18n.t('theme_toggle_dark')) : (theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-    btn.setAttribute('aria-label', label);
-    btn.setAttribute('title', label);
-  }
+  syncThemeSelect();
 }
 
-function toggleTheme() {
-  const current = document.documentElement.getAttribute('data-theme') || 'dark';
-  applyTheme(current === 'dark' ? 'light' : 'dark');
+// The select is the only theme control now. It reads the live attribute, not
+// its own last value, so the panel always shows what the window shows.
+function syncThemeSelect() {
+  const select = document.getElementById('theme-select');
+  if (!select) return;
+  select.value = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
 }
 
 // === Statistics Dashboard ===
@@ -352,6 +342,7 @@ function closeAbout() {
 function openSettings() {
   const modal = document.getElementById('settings-modal');
   if (!modal) return;
+  syncThemeSelect();
   modal.classList.remove('hidden');
   modal.focus();
 }
@@ -1211,12 +1202,8 @@ $('#sort-select').value = currentSort;
   // Não chamar populateCachedCovers aqui - precisa de root
 
 
-  const themeBtn = document.getElementById('btn-theme-toggle');
-  if (themeBtn) {
-    themeBtn.addEventListener('click', toggleTheme);
-  }
-  // Outside the guard: the main process needs the stored theme to colour the
-  // window on the next launch, and that must not depend on the button existing.
+  // Outside any guard: the main process needs the stored theme to colour the
+  // window on the next launch, and the settings select starts on it.
   applyTheme(getPreferredTheme());
 
   const statsBtn = document.getElementById('btn-stats');
@@ -1232,6 +1219,11 @@ $('#sort-select').value = currentSort;
   if (settingsBtn) settingsBtn.addEventListener('click', openSettings);
   if (settingsCloseBtn) settingsCloseBtn.addEventListener('click', closeSettings);
   if (settingsBackdrop) settingsBackdrop.addEventListener('click', closeSettings);
+
+  const themeSelect = document.getElementById('theme-select');
+  if (themeSelect) {
+    themeSelect.addEventListener('change', () => applyTheme(themeSelect.value));
+  }
 
   const aboutBtn = document.getElementById('btn-about');
   const aboutCloseBtn = document.getElementById('btn-about-close');
