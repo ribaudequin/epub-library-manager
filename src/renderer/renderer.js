@@ -1294,6 +1294,8 @@ $('#sort-select').value = currentSort;
     const v = await window.api?.getVersion?.();
     const vEl = document.querySelector('.about-version');
     if (v && vEl) vEl.textContent = `v${v}`;
+    const vSettings = document.getElementById('settings-version');
+    if (v && vSettings) vSettings.textContent = `v${v}`;
   } catch {}
   // Não chamar populateCachedCovers aqui - precisa de root
 
@@ -1315,6 +1317,11 @@ $('#sort-select').value = currentSort;
   if (settingsBtn) settingsBtn.addEventListener('click', openSettings);
   if (settingsCloseBtn) settingsCloseBtn.addEventListener('click', closeSettings);
   if (settingsBackdrop) settingsBackdrop.addEventListener('click', closeSettings);
+
+  // About opens on top of Settings: same z-index, and #about-modal comes later
+  // in index.html, so DOM order puts it above. Do not raise the settings panel.
+  const settingsAboutBtn = document.getElementById('settings-open-about');
+  if (settingsAboutBtn) settingsAboutBtn.addEventListener('click', openAbout);
 
   const themeSelect = document.getElementById('theme-select');
   if (themeSelect) {
