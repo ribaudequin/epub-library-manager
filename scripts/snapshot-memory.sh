@@ -24,7 +24,7 @@ DEST=".memory-snapshots/$STAMP"
 
 mkdir -p "$DEST"
 
-for f in MEMORY.md TODO.md PLAN.md PLAN-LIGHT-THEME-STATS.md AGENTS.md MEMORY-ARCHIVE.md; do
+for f in MEMORY.md TODO.md PLAN.md PLAN-LIGHT-THEME-STATS.md PLAN-MD-ORGANIZATION.md PLAN-SETTINGS.md AGENTS.md MEMORY-ARCHIVE.md; do
   [ -f "$f" ] && cp "$f" "$DEST/"
 done
 
