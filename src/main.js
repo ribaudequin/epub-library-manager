@@ -243,7 +243,20 @@ ipcMain.handle('app:getLocale', () => {
   return { locale, code, forced: false };
 });
 
-ipcMain.handle('app:getVersion', () => app.getVersion());
+// app.getVersion() reports the Electron version when the app is started as
+// `electron src/main.js`: the app path is then src/, which has no package.json.
+// Read the project's own version so every launch mode — `electron .`, a plain
+// `electron src/main.js`, a test run or the packaged asar — agrees. In the asar
+// this resolves to app.asar/package.json, which electron-builder always ships.
+const APP_VERSION = (() => {
+  try {
+    return require('../package.json').version;
+  } catch {
+    return app.getVersion();
+  }
+})();
+
+ipcMain.handle('app:getVersion', () => APP_VERSION);
 
 // The window paints this colour for the fraction of a second before the
 // renderer applies its stylesheet, so it has to track the chosen theme or the
