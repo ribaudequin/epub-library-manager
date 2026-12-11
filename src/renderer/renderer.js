@@ -349,6 +349,23 @@ function closeAbout() {
   document.getElementById('about-modal').classList.add('hidden');
 }
 
+function openSettings() {
+  const modal = document.getElementById('settings-modal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  modal.focus();
+}
+
+function closeSettings() {
+  const modal = document.getElementById('settings-modal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  // The button that opened it takes the focus back, so keyboard users do not
+  // land at the top of the document.
+  const btn = document.getElementById('settings-btn');
+  if (btn) btn.focus();
+}
+
 function t(key, vars = {}) {
   if (window.i18n && typeof window.i18n.t === 'function') {
     return window.i18n.t(key, vars);
@@ -1160,11 +1177,17 @@ document.addEventListener('keydown', (e) => {
     dismissVolumePreview();
     const statsModal = document.getElementById('stats-modal');
     const aboutModal = document.getElementById('about-modal');
-    if (statsModal && !statsModal.classList.contains('hidden')) {
-      closeStats();
-      e.stopPropagation();
-    } else if (aboutModal && !aboutModal.classList.contains('hidden')) {
+    const settingsModal = document.getElementById('settings-modal');
+    // Top-most first: About opens on top of Settings, so Escape closes it
+    // before it reaches the panel underneath.
+    if (aboutModal && !aboutModal.classList.contains('hidden')) {
       closeAbout();
+      e.stopPropagation();
+    } else if (settingsModal && !settingsModal.classList.contains('hidden')) {
+      closeSettings();
+      e.stopPropagation();
+    } else if (statsModal && !statsModal.classList.contains('hidden')) {
+      closeStats();
       e.stopPropagation();
     }
   }
@@ -1202,6 +1225,13 @@ $('#sort-select').value = currentSort;
   if (statsBtn) statsBtn.addEventListener('click', openStats);
   if (statsCloseBtn) statsCloseBtn.addEventListener('click', closeStats);
   if (statsBackdrop) statsBackdrop.addEventListener('click', closeStats);
+
+  const settingsBtn = document.getElementById('settings-btn');
+  const settingsCloseBtn = document.getElementById('btn-settings-close');
+  const settingsBackdrop = document.querySelector('.settings-backdrop');
+  if (settingsBtn) settingsBtn.addEventListener('click', openSettings);
+  if (settingsCloseBtn) settingsCloseBtn.addEventListener('click', closeSettings);
+  if (settingsBackdrop) settingsBackdrop.addEventListener('click', closeSettings);
 
   const aboutBtn = document.getElementById('btn-about');
   const aboutCloseBtn = document.getElementById('btn-about-close');
