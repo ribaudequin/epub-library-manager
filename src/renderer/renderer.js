@@ -86,18 +86,113 @@ let filterText = '';
 
 const $ = (sel) => document.querySelector(sel);
 
-async function initI18n() {
+// Stored language preference: 'auto' follows the OS, anything else is a locale
+// code from SUPPORTED_LOCALES. Absent means 'auto'.
+const LOCALE_STORAGE_KEY = 'locale';
+const LOCALE_AUTO = 'auto';
+// Replaced by t('settings_language_auto') in phase 6.
+const LANGUAGE_AUTO_LABEL = 'Automatic (system)';
+
+function getStoredLocale() {
   try {
-    const { code } = await window.api.getLocale();
-    const resolved = window.i18n.resolveLocale(code);
-    window.i18n.setLocale(resolved);
-    document.documentElement.lang = resolved;
+    return localStorage.getItem(LOCALE_STORAGE_KEY) || LOCALE_AUTO;
   } catch {
-    window.i18n.setLocale('pt');
-    document.documentElement.lang = 'pt';
+    return LOCALE_AUTO;
   }
+}
+
+// One place for the choice the picker shows. An unknown stored value falls back
+// to 'auto' instead of leaving the select blank.
+function getLocalePreference() {
+  const stored = getStoredLocale();
+  if (stored === LOCALE_AUTO) return LOCALE_AUTO;
+  return window.i18n.SUPPORTED_LOCALES[stored] ? stored : LOCALE_AUTO;
+}
+
+async function initI18n() {
+  let osCode = null;
+  let forced = false;
+  try {
+    const res = await window.api.getLocale();
+    osCode = res.code;
+    forced = !!res.forced;
+  } catch {}
+
+  // A --lang launch wins over the stored choice and does not read it: the flag
+  // exists to test locales, so a saved preference must not override it.
+  const preference = forced ? LOCALE_AUTO : getLocalePreference();
+  const target = preference === LOCALE_AUTO
+    ? window.i18n.resolveLocale(osCode || 'pt')
+    : window.i18n.resolveLocale(preference);
+
+  window.i18n.setLocale(target || 'pt');
+  document.documentElement.lang = window.i18n.getLocale();
   updateUI();
   updateI18nLabels();
+  buildLanguageSelect();
+  syncLanguageSelect();
+}
+
+function buildLanguageSelect() {
+  const select = document.getElementById('language-select');
+  if (!select) return;
+  select.innerHTML = '';
+  const auto = document.createElement('option');
+  auto.value = LOCALE_AUTO;
+  auto.textContent = LANGUAGE_AUTO_LABEL;
+  select.appendChild(auto);
+  for (const [code, meta] of Object.entries(window.i18n.SUPPORTED_LOCALES)) {
+    const opt = document.createElement('option');
+    opt.value = code;
+    opt.textContent = meta.nativeName || meta.name || code;
+    select.appendChild(opt);
+  }
+  select.disabled = false;
+}
+
+function syncLanguageSelect() {
+  const select = document.getElementById('language-select');
+  if (!select) return;
+  const pref = getLocalePreference();
+  const known = [...select.options].some((o) => o.value === pref);
+  select.value = known ? pref : LOCALE_AUTO;
+}
+
+function setLocaleAndRefresh(locale) {
+  window.i18n.setLocale(locale);
+  document.documentElement.lang = window.i18n.getLocale();
+  updateUI();
+  updateI18nLabels();
+  buildLanguageSelect();
+  syncLanguageSelect();
+  syncThemeSelect();
+
+  // Text that is not rebuilt by updateUI() lives in the rendered views.
+  if (detailSeriesId) {
+    openSeries(detailSeriesId);
+  } else {
+    renderSeriesGrid();
+  }
+  const statsModal = document.getElementById('stats-modal');
+  if (statsModal && !statsModal.classList.contains('hidden')) renderStats();
+}
+
+async function applyLanguage(preference) {
+  try {
+    localStorage.setItem(LOCALE_STORAGE_KEY, preference);
+  } catch {}
+
+  let target;
+  if (preference === LOCALE_AUTO) {
+    let code = null;
+    try {
+      ({ code } = await window.api.getLocale());
+    } catch {}
+    target = window.i18n.resolveLocale(code || 'pt');
+  } else {
+    target = window.i18n.resolveLocale(preference);
+  }
+  setLocaleAndRefresh(target);
 }
 
 function updateUI() {
@@ -343,6 +438,7 @@ function openSettings() {
   const modal = document.getElementById('settings-modal');
   if (!modal) return;
   syncThemeSelect();
+  syncLanguageSelect();
   modal.classList.remove('hidden');
   modal.focus();
 }
@@ -1223,6 +1319,11 @@ $('#sort-select').value = currentSort;
   const themeSelect = document.getElementById('theme-select');
   if (themeSelect) {
     themeSelect.addEventListener('change', () => applyTheme(themeSelect.value));
+  }
+
+  const languageSelect = document.getElementById('language-select');
+  if (languageSelect) {
+    languageSelect.addEventListener('change', () => applyLanguage(languageSelect.value));
   }
 
   const aboutBtn = document.getElementById('btn-about');

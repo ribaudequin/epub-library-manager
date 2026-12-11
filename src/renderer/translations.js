@@ -1,10 +1,12 @@
 // Locale registry — single source of truth for supported locales and metadata.
 // Adding a new locale: add entry here, add translation object below, no other code changes.
+// `nativeName` is what the settings picker shows: a language list reads best in
+// each language's own script. `name` stays the English label for code and tests.
 const SUPPORTED_LOCALES = {
-  pt: { name: 'Portuguese', fallback: ['en'], dateTag: 'pt-PT' },
-  en: { name: 'English', fallback: ['pt'], dateTag: 'en-GB' },
-  ja: { name: 'Japanese', fallback: ['en'], dateTag: 'ja-JP' },
-  fr: { name: 'French', fallback: ['en'], dateTag: 'fr-FR' },
+  pt: { name: 'Portuguese', nativeName: 'Português', fallback: ['en'], dateTag: 'pt-PT' },
+  en: { name: 'English', nativeName: 'English', fallback: ['pt'], dateTag: 'en-GB' },
+  ja: { name: 'Japanese', nativeName: '日本語', fallback: ['en'], dateTag: 'ja-JP' },
+  fr: { name: 'French', nativeName: 'Français', fallback: ['en'], dateTag: 'fr-FR' },
 };
 
 function resolveLocale(requested) {
