@@ -22,6 +22,7 @@
          <input type="search" id="search-input" class="input--search" autocomplete="off" oninput="onSearchInput()" />
          <button type="button" id="search-clear" class="btn--clear" aria-hidden="true">✕</button>
        </div>
+       <span id="search-info" class="search-info" aria-live="polite"></span>
        <label for="sort-select" class="visually-hidden" id="sort-label"></label>
        <select id="sort-select" class="select--sort">
          <option value="name-asc" id="opt-name-asc"></option>
@@ -30,12 +31,12 @@
          <option value="mtime-desc" id="opt-mtime"></option>
           <option value="favorite" id="opt-favorite"></option>
        </select>
-        <button id="btn-theme-toggle"></button>
-        <button id="btn-stats"></button>
-        <button id="btn-about"></button>
         <button id="btn-select"></button>
        <button id="btn-scan" class="hidden"></button>
-       <span id="search-info" class="search-info" aria-live="polite"></span>
+       <div class="utility-group">
+         <button id="btn-stats"></button>
+         <button id="settings-btn" aria-label="Settings" title="Settings">⚙️</button>
+       </div>
  </div>
     </header>
 
@@ -106,6 +107,43 @@
       </div>
     </div>
   </div>
+  <div id="settings-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1">
+    <div class="settings-backdrop"></div>
+    <div class="settings-panel">
+      <div class="settings-header">
+        <h2 id="settings-title">Settings</h2>
+        <button id="btn-settings-close" aria-label="Close">×</button>
+      </div>
+      <div class="settings-body">
+        <section class="settings-section">
+          <h3 id="settings-appearance-title">Appearance</h3>
+          <div class="settings-row">
+            <label for="theme-select" id="settings-theme-label">Theme</label>
+            <select id="theme-select" class="select--sort settings-select">
+              <option value="dark" id="opt-theme-dark">Dark</option>
+              <option value="light" id="opt-theme-light">Light</option>
+            </select>
+          </div>
+        </section>
+        <section class="settings-section">
+          <h3 id="settings-language-title">Language</h3>
+          <div class="settings-row">
+            <label for="language-select" id="settings-language-label">Interface language</label>
+            <select id="language-select" class="select--sort settings-select" disabled></select>
+          </div>
+          <p class="settings-note" id="settings-saved-note">Changes are saved automatically.</p>
+        </section>
+        <section class="settings-section">
+          <h3 id="settings-about-title">About</h3>
+          <button type="button" id="settings-open-about" class="settings-link">
+            <span id="settings-about-open-text">About EPUBShelf</span>
+            <span class="settings-version" id="settings-version"></span>
+            <span class="settings-chevron" aria-hidden="true">›</span>
+          </button>
+        </section>
+      </div>
+    </div>
+  </div>
   <div id="about-modal" class="hidden" role="dialog" tabindex="-1">
     <div class="about-backdrop"></div>
     <div class="about-panel">
@@ -115,7 +153,7 @@
       </div>
       <div class="about-body">
         <h3 class="about-app-name">EPUBShelf</h3>
-        <p class="about-version">v2.2.5</p>
+        <p class="about-version">v2.3.0</p>
         <p class="about-desc" id="about-desc"></p>
         <p class="about-license">MIT License · <a href="https://github.com/ribaudequin/epub-library-manager/blob/master/LICENSE" id="about-license-link"></a></p>
 

@@ -15,7 +15,7 @@
 
 A desktop application for managing your EPUB library, organized by series — with automatic metadata extraction, cover art, reading progress tracking, and intelligent search.
 
-**v2.2.5** · [Download](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.2.5) · Linux (AppImage) · Windows (Installer + Portable) · macOS (Apple silicon)
+**v2.3.0** · [Download](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.3.0) · Linux (AppImage) · Windows (Installer + Portable) · macOS (Apple silicon)
 
 ---
 
@@ -29,8 +29,9 @@ A desktop application for managing your EPUB library, organized by series — wi
 - **🔍 CTRL+K Search** — Fuzzy-match search across titles and authors with real-time result count
 - **⬆️ Smart Sorting** — Sort by A→Z, Z→A, reading progress, or last-updated date (persisted in localStorage)
 - **⭐ Favorites** — Mark series as favorites from the detail view, filter the grid to just favorites, and spot them at a glance by a gold star on the cover
-- **🌍 Multi-language (i18n)** — Portuguese (PT-PT), English (EN-GB), Japanese (JA-JP) with automatic OS locale detection, self-hosted fonts (Noto Sans JP for CJK), and full RTL-ready architecture
-- **🌓 Dark & Light Themes** — Toggle between themes with persistent localStorage. WCAG-accessible with colored-tint backgrounds derived from cover art
+- **🌍 Multi-language (i18n)** — Portuguese (PT-PT), English (EN-GB), Japanese (JA-JP), French (FR-FR) with automatic OS detection or a manual choice in Settings, self-hosted fonts (Noto Sans JP for CJK), and full RTL-ready architecture
+- **🌓 Dark & Light Themes** — Pick the theme in Settings; the choice persists and the window is born in the right colour. WCAG-accessible with colored-tint backgrounds derived from cover art
+- **⚙️ Settings Panel** — One place for the theme, the interface language and the About screen, with room for future options
 - **📊 Statistics Dashboard** — Modal with library overview: total series/volumes, read count, progress %, state breakdown chart, largest series, and 30-day activity timeline (pure CSS/SVG)
 - **♿ Accessibility First** — Focus-visible outlines, `prefers-reduced-motion`, ARIA live regions, keyboard navigation, WCAG-compliant tooltips and contrast ratios
 - **💾 Persistent State** — Reading progress and series state saved in `userData` JSON
@@ -60,14 +61,14 @@ Click a screenshot for the full-resolution version.
 
 #### Linux (AppImage)
 
-Download `EPUBShelf-2.2.5.AppImage` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.2.5), then:
+Download `EPUBShelf-2.3.0.AppImage` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.3.0), then:
 
 ```bash
-chmod +x EPUBShelf-2.2.5.AppImage
-./EPUBShelf-2.2.5.AppImage
+chmod +x EPUBShelf-2.3.0.AppImage
+./EPUBShelf-2.3.0.AppImage
 ```
 
-A Debian package is published alongside it: `epub-shelf_2.2.5_amd64.deb`.
+A Debian package is published alongside it: `epub-shelf_2.3.0_amd64.deb`.
 
 #### Linux (Flatpak — build from source)
 
@@ -87,16 +88,16 @@ See [`docs/deployment/FLATHUB-INSTALL.md`](docs/deployment/FLATHUB-INSTALL.md) f
 #### Windows
 
 **Option A: Installer (recommended)**
-Download `EPUBShelf-Setup-2.2.5.exe` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.2.5), double-click to install.
+Download `EPUBShelf-Setup-2.3.0.exe` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.3.0), double-click to install.
 
 > **Windows SmartScreen note**: Since this app is unsigned, Windows may show a warning. Click **"More info"** → **"Run anyway"** to proceed. This is normal for unsigned open-source apps.
 
 **Option B: Portable (no installation, no SmartScreen warning)**
-Download `EPUBShelf-2.2.5.exe`, double-click to run directly. No installation required.
+Download `EPUBShelf-2.3.0.exe`, double-click to run directly. No installation required.
 
 #### macOS
 
-Download `EPUBShelf-2.2.5-arm64.dmg` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.2.5), open it and drag the app to Applications.
+Download `EPUBShelf-2.3.0-arm64.dmg` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.3.0), open it and drag the app to Applications.
 
 The published build is **Apple silicon (arm64)**. There is no Intel `.dmg`.
 
@@ -108,7 +109,7 @@ The published build is **Apple silicon (arm64)**. There is no Intel `.dmg`.
 npm run dist
 ```
 
-The built AppImage appears in `dist/EPUBShelf-2.2.5.AppImage`.
+The built AppImage appears in `dist/EPUBShelf-2.3.0.AppImage`.
 
 ### Build for Windows
 
@@ -124,6 +125,15 @@ npm run dist:all              # AppImage + NSIS + portable
 npm run dist:flatpak          # Flatpak dir build
 ```
 
+### What's new in v2.3.0
+
+- **⚙️ Settings panel** — The header now has one ⚙️ button instead of a theme toggle and an About heart. It opens a panel with three sections: Appearance (theme), Language and About. It is built to take new options without a redesign.
+- **🌍 Manual language choice** — Automatic (follows the OS) or one of the four languages, each listed by its native name. The change applies immediately, the choice survives a restart, and a `--lang=` launch still overrides it so the locale tests keep testing the flag.
+- **🖱️ Toolbar order** — Search, count, sort, the main action and then the utilities at the right edge, with settings outermost. Tab order follows the screen order: search → sort → action → statistics → settings.
+- **🐛 Version shown correctly in every launch mode** — The About modal and the settings About row now report the app version, not Electron's, when the app is started as `electron src/main.js`.
+- **🧪 Test scripts updated** — The palette, states and en/ja locale scripts no longer click the removed header buttons, so the screenshot suite covers both themes again.
+- **🔧 Internal** — 13 new translation keys in all four locales (107 each), `theme_toggle_light` / `theme_toggle_dark` removed, `about_title` cleaned to `Sobre` / `About`; `npm test`, `lint`, `i18n:validate` and the Playwright suites pass.
+
 ### What's new in v2.2.5
 
 - **🪟 Windows duplicate assets — actually fixed** — The duplicated pairs in v2.2.4 (`EPUBShelf-2.2.4.exe` / `EPUBShelf.2.2.4.exe`, `EPUBShelf-Setup-2.2.4.exe` / `EPUBShelf.Setup-2.2.4.exe`) had **identical SHA256**: two publishers were racing. `electron-builder` was auto-publishing from the build jobs (because `GH_TOKEN` is set and the tag matches) and rewriting spaces as hyphens, while `softprops/action-gh-release` uploaded the same files and GitHub stored them with dots. CI now builds with `--publish never` so the release job is the only publisher.
@@ -136,7 +146,6 @@ npm run dist:flatpak          # Flatpak dir build
 
 - **🇫🇷 French (FR-FR) locale added** — 96 translation keys in `translations.js`, based on community PR #1. Falls back `fr → en → pt`. Full key parity with PT/EN/JA.
 - **🖼️ Volume Cover Preview Fix** — Fixed race condition where preview positioned before image loaded, causing incorrect placement on first hover. Now waits for `img.onload` before positioning.
-- **🪟 Windows duplicate assets fixed** — NSIS installer (`EPUBShelf-Setup-<version>.exe`) and portable (`EPUBShelf-<version>.exe`) now have explicit, space-free `artifactName`s, and CI builds with `--publish never` so only the release job publishes. The duplicated pairs (same SHA256, hyphen vs dot names) are gone.
 - **🧹 Build Artifacts Cleanup** — `dist/` cleaned from ~2 GB of old builds (v1.0–v2.2.1) keeping only latest release; `build/base.png` (unreferenced) already removed.
 - **📚 Memory Documentation in English** — Translated Portuguese sections in `MEMORY.md` and `MEMORY-ARCHIVE.md` to English per project documentation standard.
 - **🔧 Internal** — Version bump to 2.2.4; fallback version in About modal updated; all tests passing (22 preview, 15 excerpt, 9 favorites, 5 cache).

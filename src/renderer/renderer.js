@@ -86,18 +86,113 @@ let filterText = '';
 
 const $ = (sel) => document.querySelector(sel);
 
-async function initI18n() {
+// Stored language preference: 'auto' follows the OS, anything else is a locale
+// code from SUPPORTED_LOCALES. Absent means 'auto'.
+const LOCALE_STORAGE_KEY = 'locale';
+const LOCALE_AUTO = 'auto';
+function getStoredLocale() {
   try {
-    const { code } = await window.api.getLocale();
-    const resolved = window.i18n.resolveLocale(code);
-    window.i18n.setLocale(resolved);
-    document.documentElement.lang = resolved;
+    return localStorage.getItem(LOCALE_STORAGE_KEY) || LOCALE_AUTO;
   } catch {
-    window.i18n.setLocale('pt');
-    document.documentElement.lang = 'pt';
+    return LOCALE_AUTO;
   }
+}
+
+// One place for the choice the picker shows. An unknown stored value falls back
+// to 'auto' instead of leaving the select blank.
+function getLocalePreference() {
+  const stored = getStoredLocale();
+  if (stored === LOCALE_AUTO) return LOCALE_AUTO;
+  return window.i18n.SUPPORTED_LOCALES[stored] ? stored : LOCALE_AUTO;
+}
+
+async function initI18n() {
+  let osCode = null;
+  let forced = false;
+  try {
+    const res = await window.api.getLocale();
+    osCode = res.code;
+    forced = !!res.forced;
+  } catch {}
+
+  // A --lang launch wins over the stored choice and does not read it: the flag
+  // exists to test locales, so a saved preference must not override it.
+  const preference = forced ? LOCALE_AUTO : getLocalePreference();
+  const target = preference === LOCALE_AUTO
+    ? window.i18n.resolveLocale(osCode || 'pt')
+    : window.i18n.resolveLocale(preference);
+
+  window.i18n.setLocale(target || 'pt');
+  document.documentElement.lang = window.i18n.getLocale();
   updateUI();
   updateI18nLabels();
+  buildLanguageSelect();
+  syncLanguageSelect();
+}
+
+function buildLanguageSelect() {
+  const select = document.getElementById('language-select');
+  if (!select) return;
+  select.innerHTML = '';
+  const auto = document.createElement('option');
+  auto.value = LOCALE_AUTO;
+  auto.textContent = window.i18n.t('settings_language_auto');
+  select.appendChild(auto);
+  for (const [code, meta] of Object.entries(window.i18n.SUPPORTED_LOCALES)) {
+    const opt = document.createElement('option');
+    opt.value = code;
+    opt.textContent = meta.nativeName || meta.name || code;
+    select.appendChild(opt);
+  }
+  select.disabled = false;
+}
+
+function syncLanguageSelect() {
+  const select = document.getElementById('language-select');
+  if (!select) return;
+  const pref = getLocalePreference();
+  const known = [...select.options].some((o) => o.value === pref);
+  select.value = known ? pref : LOCALE_AUTO;
+}
+
+function setLocaleAndRefresh(locale) {
+  window.i18n.setLocale(locale);
+  document.documentElement.lang = window.i18n.getLocale();
+  updateUI();
+  updateI18nLabels();
+  buildLanguageSelect();
+  syncLanguageSelect();
+  syncThemeSelect();
+  // The empty state is not rebuilt by renderSeriesGrid(), so without this a
+  // language change leaves the old language behind the new UI.
+  updateEmptyStateStrings();
+
+  // Text that is not rebuilt by updateUI() lives in the rendered views.
+  if (detailSeriesId) {
+    openSeries(detailSeriesId);
+  } else {
+    renderSeriesGrid();
+  }
+  const statsModal = document.getElementById('stats-modal');
+  if (statsModal && !statsModal.classList.contains('hidden')) renderStats();
+}
+
+async function applyLanguage(preference) {
+  try {
+    localStorage.setItem(LOCALE_STORAGE_KEY, preference);
+  } catch {}
+
+  let target;
+  if (preference === LOCALE_AUTO) {
+    let code = null;
+    try {
+      ({ code } = await window.api.getLocale());
+    } catch {}
+    target = window.i18n.resolveLocale(code || 'pt');
+  } else {
+    target = window.i18n.resolveLocale(preference);
+  }
+  setLocaleAndRefresh(target);
 }
 
 function updateUI() {
@@ -126,13 +221,6 @@ function updateUI() {
   if ($('#sort-label')) $('#sort-label').textContent = t('sort_label');
 
   // Header buttons
-  const themeBtn = $('#btn-theme-toggle');
-  if (themeBtn) {
-    const label = document.documentElement.getAttribute('data-theme') === 'dark'
-      ? t('theme_toggle_light') : t('theme_toggle_dark');
-    themeBtn.setAttribute('aria-label', label);
-    themeBtn.setAttribute('title', label);
-  }
   const statsBtn = $('#btn-stats');
   if (statsBtn) {
     statsBtn.textContent = '📊';
@@ -190,6 +278,35 @@ function updateUI() {
   const aboutGithubText = $('#about-github-text');
   if (aboutGithubText) aboutGithubText.textContent = t('about_github_link');
 
+  // Settings modal
+  const settingsLabel = t('btn_settings');
+  const settingsBtn = $('#settings-btn');
+  if (settingsBtn) {
+    settingsBtn.setAttribute('aria-label', settingsLabel);
+    settingsBtn.setAttribute('title', settingsLabel);
+  }
+  const settingsClose = $('#btn-settings-close');
+  if (settingsClose) {
+    settingsClose.textContent = '×';
+    settingsClose.setAttribute('aria-label', t('settings_close_aria'));
+  }
+  const settingsText = {
+    '#settings-title': 'settings_title',
+    '#settings-appearance-title': 'settings_appearance_title',
+    '#settings-theme-label': 'settings_theme_label',
+    '#settings-language-title': 'settings_language_title',
+    '#settings-language-label': 'settings_language_label',
+    '#settings-about-title': 'settings_about_title',
+    '#settings-about-open-text': 'settings_about_open',
+    '#settings-saved-note': 'settings_saved_note',
+  };
+  for (const [sel, key] of Object.entries(settingsText)) {
+    const el = $(sel);
+    if (el) el.textContent = t(key);
+  }
+  if ($('#opt-theme-dark')) $('#opt-theme-dark').textContent = t('settings_theme_dark');
+  if ($('#opt-theme-light')) $('#opt-theme-light').textContent = t('settings_theme_light');
+
   // App title in header
   const appTitleEl = $('#app-title');
   if (appTitleEl) appTitleEl.textContent = t('app_title');
@@ -219,18 +336,15 @@ function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   localStorage.setItem('theme', theme);
   if (window.api && window.api.setWindowTheme) window.api.setWindowTheme(theme);
-  const btn = document.getElementById('btn-theme-toggle');
-  if (btn) {
-    btn.textContent = theme === 'dark' ? '☀️' : '🌙';
-    const label = window.i18n ? (theme === 'dark' ? window.i18n.t('theme_toggle_light') : window.i18n.t('theme_toggle_dark')) : (theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-    btn.setAttribute('aria-label', label);
-    btn.setAttribute('title', label);
-  }
+  syncThemeSelect();
 }
 
-function toggleTheme() {
-  const current = document.documentElement.getAttribute('data-theme') || 'dark';
-  applyTheme(current === 'dark' ? 'light' : 'dark');
+// The select is the only theme control now. It reads the live attribute, not
+// its own last value, so the panel always shows what the window shows.
+function syncThemeSelect() {
+  const select = document.getElementById('theme-select');
+  if (!select) return;
+  select.value = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
 }
 
 // === Statistics Dashboard ===
@@ -347,6 +461,25 @@ function openAbout() {
 
 function closeAbout() {
   document.getElementById('about-modal').classList.add('hidden');
+}
+
+function openSettings() {
+  const modal = document.getElementById('settings-modal');
+  if (!modal) return;
+  syncThemeSelect();
+  syncLanguageSelect();
+  modal.classList.remove('hidden');
+  modal.focus();
+}
+
+function closeSettings() {
+  const modal = document.getElementById('settings-modal');
+  if (!modal) return;
+  modal.classList.add('hidden');
+  // The button that opened it takes the focus back, so keyboard users do not
+  // land at the top of the document.
+  const btn = document.getElementById('settings-btn');
+  if (btn) btn.focus();
 }
 
 function t(key, vars = {}) {
@@ -1160,11 +1293,17 @@ document.addEventListener('keydown', (e) => {
     dismissVolumePreview();
     const statsModal = document.getElementById('stats-modal');
     const aboutModal = document.getElementById('about-modal');
-    if (statsModal && !statsModal.classList.contains('hidden')) {
-      closeStats();
-      e.stopPropagation();
-    } else if (aboutModal && !aboutModal.classList.contains('hidden')) {
+    const settingsModal = document.getElementById('settings-modal');
+    // Top-most first: About opens on top of Settings, so Escape closes it
+    // before it reaches the panel underneath.
+    if (aboutModal && !aboutModal.classList.contains('hidden')) {
       closeAbout();
+      e.stopPropagation();
+    } else if (settingsModal && !settingsModal.classList.contains('hidden')) {
+      closeSettings();
+      e.stopPropagation();
+    } else if (statsModal && !statsModal.classList.contains('hidden')) {
+      closeStats();
       e.stopPropagation();
     }
   }
@@ -1184,16 +1323,14 @@ $('#sort-select').value = currentSort;
     const v = await window.api?.getVersion?.();
     const vEl = document.querySelector('.about-version');
     if (v && vEl) vEl.textContent = `v${v}`;
+    const vSettings = document.getElementById('settings-version');
+    if (v && vSettings) vSettings.textContent = `v${v}`;
   } catch {}
   // Não chamar populateCachedCovers aqui - precisa de root
 
 
-  const themeBtn = document.getElementById('btn-theme-toggle');
-  if (themeBtn) {
-    themeBtn.addEventListener('click', toggleTheme);
-  }
-  // Outside the guard: the main process needs the stored theme to colour the
-  // window on the next launch, and that must not depend on the button existing.
+  // Outside any guard: the main process needs the stored theme to colour the
+  // window on the next launch, and the settings select starts on it.
   applyTheme(getPreferredTheme());
 
   const statsBtn = document.getElementById('btn-stats');
@@ -1202,6 +1339,28 @@ $('#sort-select').value = currentSort;
   if (statsBtn) statsBtn.addEventListener('click', openStats);
   if (statsCloseBtn) statsCloseBtn.addEventListener('click', closeStats);
   if (statsBackdrop) statsBackdrop.addEventListener('click', closeStats);
+
+  const settingsBtn = document.getElementById('settings-btn');
+  const settingsCloseBtn = document.getElementById('btn-settings-close');
+  const settingsBackdrop = document.querySelector('.settings-backdrop');
+  if (settingsBtn) settingsBtn.addEventListener('click', openSettings);
+  if (settingsCloseBtn) settingsCloseBtn.addEventListener('click', closeSettings);
+  if (settingsBackdrop) settingsBackdrop.addEventListener('click', closeSettings);
+
+  // About opens on top of Settings: same z-index, and #about-modal comes later
+  // in index.html, so DOM order puts it above. Do not raise the settings panel.
+  const settingsAboutBtn = document.getElementById('settings-open-about');
+  if (settingsAboutBtn) settingsAboutBtn.addEventListener('click', openAbout);
+
+  const themeSelect = document.getElementById('theme-select');
+  if (themeSelect) {
+    themeSelect.addEventListener('change', () => applyTheme(themeSelect.value));
+  }
+
+  const languageSelect = document.getElementById('language-select');
+  if (languageSelect) {
+    languageSelect.addEventListener('change', () => applyLanguage(languageSelect.value));
+  }
 
   const aboutBtn = document.getElementById('btn-about');
   const aboutCloseBtn = document.getElementById('btn-about-close');

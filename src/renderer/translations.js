@@ -1,10 +1,12 @@
 // Locale registry — single source of truth for supported locales and metadata.
 // Adding a new locale: add entry here, add translation object below, no other code changes.
+// `nativeName` is what the settings picker shows: a language list reads best in
+// each language's own script. `name` stays the English label for code and tests.
 const SUPPORTED_LOCALES = {
-  pt: { name: 'Portuguese', fallback: ['en'], dateTag: 'pt-PT' },
-  en: { name: 'English', fallback: ['pt'], dateTag: 'en-GB' },
-  ja: { name: 'Japanese', fallback: ['en'], dateTag: 'ja-JP' },
-  fr: { name: 'French', fallback: ['en'], dateTag: 'fr-FR' },
+  pt: { name: 'Portuguese', nativeName: 'Português', fallback: ['en'], dateTag: 'pt-PT' },
+  en: { name: 'English', nativeName: 'English', fallback: ['pt'], dateTag: 'en-GB' },
+  ja: { name: 'Japanese', nativeName: '日本語', fallback: ['en'], dateTag: 'ja-JP' },
+  fr: { name: 'French', nativeName: 'Français', fallback: ['en'], dateTag: 'fr-FR' },
 };
 
 function resolveLocale(requested) {
@@ -70,8 +72,6 @@ const TRANSLATIONS = {
     btn_favorite: "Favorito",
     btn_unfavorite: "Remover favorito",
     filter_favorites: "Favoritos",
-    theme_toggle_light: 'Mudar para tema claro',
-    theme_toggle_dark: 'Mudar para tema escuro',
     stats_title: 'Estatísticas',
     stats_total_series: 'Séries',
     stats_total_volumes: 'Volumes',
@@ -84,7 +84,7 @@ const TRANSLATIONS = {
     state_completed: 'Completa',
     state_cancelled: 'Cancelada',
     state_hiatus: 'Hiatus',
-    about_title: 'About / Sobre',
+    about_title: 'Sobre',
     about_desc: 'Gestor de biblioteca EPUB organizado por séries.',
     about_credits_title: 'Credits',
     about_developed_by: 'Developed by',
@@ -115,6 +115,20 @@ const TRANSLATIONS = {
     about_crypto_title: 'Criptomoedas',
     about_crypto_note: 'O endereço ETH aceita qualquer cadeia compatível com EVM.',
     btn_copy: 'Copiar',
+    // Settings panel (v2.3.0)
+    btn_settings: 'Definições',
+    settings_title: 'Definições',
+    settings_close_aria: 'Fechar',
+    settings_appearance_title: 'Aparência',
+    settings_theme_label: 'Tema',
+    settings_theme_dark: 'Escuro',
+    settings_theme_light: 'Claro',
+    settings_language_title: 'Idioma',
+    settings_language_label: 'Idioma da interface',
+    settings_language_auto: 'Automático (sistema)',
+    settings_about_title: 'Sobre',
+    settings_about_open: 'Sobre o EPUBShelf',
+    settings_saved_note: 'As alterações são guardadas automaticamente.',
   },
   en: {
     app_title: "EPUBShelf",
@@ -169,8 +183,6 @@ const TRANSLATIONS = {
     btn_favorite: "Favorite",
     btn_unfavorite: "Remove favorite",
     filter_favorites: "Favorites",
-    theme_toggle_light: 'Switch to light theme',
-    theme_toggle_dark: 'Switch to dark theme',
     stats_title: 'Statistics',
     stats_total_series: 'Series',
     stats_total_volumes: 'Volumes',
@@ -183,7 +195,7 @@ const TRANSLATIONS = {
     state_completed: 'Completed',
     state_cancelled: 'Cancelled',
     state_hiatus: 'Hiatus',
-    about_title: 'About / Sobre',
+    about_title: 'About',
     about_desc: 'EPUB library manager organized by series.',
     about_credits_title: 'Credits',
     about_developed_by: 'Developed by',
@@ -214,6 +226,20 @@ const TRANSLATIONS = {
     about_crypto_title: 'Cryptocurrency',
     about_crypto_note: 'The ETH address accepts any EVM-compatible chain.',
     btn_copy: 'Copy',
+    // Settings panel (v2.3.0)
+    btn_settings: 'Settings',
+    settings_title: 'Settings',
+    settings_close_aria: 'Close',
+    settings_appearance_title: 'Appearance',
+    settings_theme_label: 'Theme',
+    settings_theme_dark: 'Dark',
+    settings_theme_light: 'Light',
+    settings_language_title: 'Language',
+    settings_language_label: 'Interface language',
+    settings_language_auto: 'Automatic (system)',
+    settings_about_title: 'About',
+    settings_about_open: 'About EPUBShelf',
+    settings_saved_note: 'Changes are saved automatically.',
   },
   ja: {
     app_title: "EPUBShelf",
@@ -268,8 +294,6 @@ const TRANSLATIONS = {
     btn_favorite: "お気に入り",
     btn_unfavorite: "お気に入りを解除",
     filter_favorites: "お気に入り",
-    theme_toggle_light: "ライトテーマに切り替え",
-    theme_toggle_dark: "ダークテーマに切り替え",
     stats_title: "統計",
     stats_total_series: "シリーズ",
     stats_total_volumes: "巻数",
@@ -311,7 +335,21 @@ const TRANSLATIONS = {
     about_patreon: "Patreon",
     about_crypto_title: "暗号資産",
     about_crypto_note: "ETHアドレスは、EVM互換のすべてのチェーンで利用できます。",
-    btn_copy: "コピー"
+    btn_copy: "コピー",
+    // Settings panel (v2.3.0)
+    btn_settings: "設定",
+    settings_title: "設定",
+    settings_close_aria: "閉じる",
+    settings_appearance_title: "外観",
+    settings_theme_label: "テーマ",
+    settings_theme_dark: "ダーク",
+    settings_theme_light: "ライト",
+    settings_language_title: "言語",
+    settings_language_label: "表示言語",
+    settings_language_auto: "自動（システム）",
+    settings_about_title: "このアプリについて",
+    settings_about_open: "EPUBShelf について",
+    settings_saved_note: "変更は自動的に保存されます。"
   },
   fr: {
     app_title: "EPUBShelf",
@@ -366,8 +404,6 @@ const TRANSLATIONS = {
     btn_favorite: "Favori",
     btn_unfavorite: "Retirer des favoris",
     filter_favorites: "Favoris",
-    theme_toggle_light: "Passer au thème clair",
-    theme_toggle_dark: "Passer au thème sombre",
     stats_title: "Statistiques",
     stats_total_series: "Séries",
     stats_total_volumes: "Volumes",
@@ -410,7 +446,21 @@ const TRANSLATIONS = {
     about_patreon: "Patreon",
     about_crypto_title: "Cryptomonnaie",
     about_crypto_note: "L'adresse ETH accepte toute chaîne compatible EVM.",
-    btn_copy: "Copier"
+    btn_copy: "Copier",
+    // Settings panel (v2.3.0)
+    btn_settings: "Paramètres",
+    settings_title: "Paramètres",
+    settings_close_aria: "Fermer",
+    settings_appearance_title: "Apparence",
+    settings_theme_label: "Thème",
+    settings_theme_dark: "Sombre",
+    settings_theme_light: "Clair",
+    settings_language_title: "Langue",
+    settings_language_label: "Langue de l'interface",
+    settings_language_auto: "Automatique (système)",
+    settings_about_title: "À propos",
+    settings_about_open: "À propos d'EPUBShelf",
+    settings_saved_note: "Les modifications sont enregistrées automatiquement."
   }
 };
 

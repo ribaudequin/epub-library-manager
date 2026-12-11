@@ -177,20 +177,19 @@ function readTheme(window) {
   return window.evaluate(() => document.documentElement.getAttribute('data-theme'));
 }
 
-// The toggle button is the real mechanism, but looping until the attribute
-// matches makes the run immune to a stale localStorage value left by an earlier
-// launch; the direct apply only runs if the button is missing entirely.
+// The header toggle was replaced by the settings select in v2.3.0. applyTheme()
+// is the function that select calls, so localStorage and the window colour stay
+// in sync; the raw fallback covers a page where the function is not defined.
 async function setTheme(window, theme) {
-  for (let attempt = 0; attempt < 3; attempt++) {
-    if ((await readTheme(window)) === theme) return true;
-    await window.click('#btn-theme-toggle');
-    await sleep(120);
-  }
-  if ((await readTheme(window)) === theme) return true;
   await window.evaluate((t) => {
-    document.documentElement.setAttribute('data-theme', t);
-    localStorage.setItem('theme', t);
+    if (typeof window.applyTheme === 'function') {
+      window.applyTheme(t);
+    } else {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('theme', t);
+    }
   }, theme);
+  await sleep(120);
   return (await readTheme(window)) === theme;
 }
 

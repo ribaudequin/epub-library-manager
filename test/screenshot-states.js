@@ -100,7 +100,8 @@ async function main() {
     for (const theme of ['dark', 'light']) {
       const current = await window.evaluate(() => document.documentElement.dataset.theme || 'dark');
       if (current !== theme) {
-        await window.click('#btn-theme-toggle');
+        // The header toggle is gone (settings select, v2.3.0).
+        await window.evaluate((t) => window.applyTheme(t), theme);
         await window.waitForFunction(
           (t) => (document.documentElement.dataset.theme || 'dark') === t,
           theme,
