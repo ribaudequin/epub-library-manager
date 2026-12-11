@@ -91,8 +91,10 @@ async function run() {
   await window.click('#btn-stats-close');
   await window.waitForFunction(() => document.getElementById('stats-modal').classList.contains('hidden'), { timeout: 5000 });
 
-  // Open About modal
-  await window.click('#btn-about');
+  // Open About through the settings panel (v2.3.0: the header heart is gone)
+  await window.click('#settings-btn');
+  await window.waitForSelector('#settings-modal:not(.hidden)', { timeout: 5000 });
+  await window.click('#settings-open-about');
   await window.waitForSelector('#about-modal:not(.hidden)', { timeout: 5000 });
 
   const aboutTitle = await window.textContent('#about-title');
@@ -113,15 +115,25 @@ async function run() {
     throw new Error(`Expected Japanese about close "閉じる", got "${aboutCloseAria}"`);
   }
 
-  // Close about modal
+  // Close about modal, then the panel underneath it
   await window.click('#btn-about-close');
   await window.waitForFunction(() => document.getElementById('about-modal').classList.contains('hidden'), { timeout: 5000 });
+  await window.click('#btn-settings-close');
+  await window.waitForFunction(() => document.getElementById('settings-modal').classList.contains('hidden'), { timeout: 5000 });
 
-  // Check theme toggle buttons
-  const themeBtnAria = await window.getAttribute('#btn-theme-toggle', 'aria-label');
-  console.log(`Theme toggle aria-label: ${themeBtnAria}`);
-  if (!themeBtnAria || (!themeBtnAria.includes('ライト') && !themeBtnAria.includes('ダーク'))) {
-    throw new Error(`Expected Japanese theme toggle aria-label, got "${themeBtnAria}"`);
+  // Check the settings controls (they replaced the header theme toggle)
+  const settingsBtnAria = await window.getAttribute('#settings-btn', 'aria-label');
+  console.log(`Settings button aria-label: ${settingsBtnAria}`);
+  if (!settingsBtnAria || !settingsBtnAria.includes('設定')) {
+    throw new Error(`Expected Japanese settings button "設定", got "${settingsBtnAria}"`);
+  }
+
+  const themeOptions = await window.evaluate(() =>
+    [...document.querySelectorAll('#theme-select option')].map((o) => o.textContent)
+  );
+  console.log(`Theme options: ${themeOptions.join(', ')}`);
+  if (!themeOptions.includes('ダーク') || !themeOptions.includes('ライト')) {
+    throw new Error(`Expected Japanese theme options, got "${themeOptions.join(', ')}"`);
   }
 
   const statsBtnAria = await window.getAttribute('#btn-stats', 'aria-label');
@@ -130,10 +142,10 @@ async function run() {
     throw new Error(`Expected Japanese stats button "統計", got "${statsBtnAria}"`);
   }
 
-  const aboutBtnAria = await window.getAttribute('#btn-about', 'aria-label');
-  console.log(`About button aria-label: ${aboutBtnAria}`);
-  if (!aboutBtnAria || !aboutBtnAria.includes('このアプリについて')) {
-    throw new Error(`Expected Japanese about button "このアプリについて", got "${aboutBtnAria}"`);
+  const aboutRowText = await window.textContent('#settings-about-open-text');
+  console.log(`About row: ${aboutRowText}`);
+  if (!aboutRowText || !aboutRowText.includes('EPUBShelf について')) {
+    throw new Error(`Expected Japanese about row "EPUBShelf について", got "${aboutRowText}"`);
   }
 
   // Take screenshot for visual verification
