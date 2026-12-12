@@ -186,7 +186,13 @@ ipcMain.handle('library:set-favorite', async (_event, { seriesId, favorite }) =>
 
 ipcMain.handle('library:get-root', async () => {
   const state = await loadState();
-  return state.rootPath || null;
+  const response = { rootPath: state.rootPath || null, state: stateNotice };
+  // A cached start renders from localStorage and never calls library:scan, so
+  // this response is the only place the notice reaches the renderer. The
+  // unlock must happen here too, or the directory stays read-only for the whole
+  // session and every status change fails.
+  unlockSaves(app.getPath('userData'));
+  return response;
 });
 
 ipcMain.handle('library:excerpt', async (_event, filePath) => {

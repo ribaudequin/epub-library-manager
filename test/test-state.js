@@ -88,6 +88,23 @@ async function check(name, fn) {
     assert.deepStrictEqual(JSON.parse(await fsp.readFile(main, 'utf8')), SAMPLE, 'the primary file is restored from .tmp');
   });
 
+  await check('an unreadable file with no copy locks saves until unlockSaves', async (dir) => {
+    const { main } = statePaths(dir);
+    await fsp.writeFile(main, '{"series":', 'utf8');
+
+    const result = await loadState(dir);
+    assert.strictEqual(result.recovered, 'none');
+    assert.strictEqual(result.problem, 'corrupt');
+
+    // Locked, so nothing writes an empty state over the user's only file
+    // before the notice has been shown.
+    await assert.rejects(() => saveState(dir, SAMPLE), /locked/);
+
+    unlockSaves(dir);
+    await saveState(dir, SAMPLE);
+    assert.deepStrictEqual(JSON.parse(await fsp.readFile(main, 'utf8')), SAMPLE);
+  });
+
   await check('a first launch returns an empty state and writes nothing', async (dir) => {
     const result = await loadState(dir);
     assert.strictEqual(result.recovered, 'none');

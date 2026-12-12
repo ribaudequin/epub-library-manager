@@ -995,10 +995,10 @@ function showCacheStatus(fromCache, count) {
   el._ht = setTimeout(() => { el.style.opacity = '0'; }, 3500);
 }
 
-// One line above the grid, this session only. The scan response carries the
-// result of the state load, so this needs no extra IPC call and no setting.
-// `stateProblemShown` keeps a rescan from bringing back a bar the user closed:
-// the notice is per session, not per scan.
+// One line above the grid, this session only. The result of the state load
+// arrives with library:get-root at boot and with library:scan, so this needs no
+// extra IPC call and no setting. `stateProblemShown` keeps a rescan from
+// bringing back a bar the user closed: the notice is per session, not per scan.
 let stateProblemShown = false;
 
 function showStateProblem(state) {
@@ -1462,7 +1462,14 @@ $('#sort-select').value = currentSort;
     });
   });
 
-  const root = testRoot || await window.api.getRoot();
+  // library:get-root carries the state notice as well as the root, because a
+  // cached start renders from localStorage and never reaches library:scan.
+  let root = testRoot;
+  if (!root) {
+    const boot = await window.api.getRoot();
+    showStateProblem(boot.state);
+    root = boot.rootPath;
+  }
   if (root) {
     await scanAndRender(root);
   } else {
