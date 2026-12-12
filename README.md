@@ -15,7 +15,7 @@
 
 A desktop application for managing your EPUB library, organized by series — with automatic metadata extraction, cover art, reading progress tracking, and intelligent search.
 
-**v2.3.0** · [Download](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.3.0) · Linux (AppImage) · Windows (Installer + Portable) · macOS (Apple silicon)
+**v2.4.0** · [Download](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.4.0) · Linux (AppImage) · Windows (Installer + Portable) · macOS (Apple silicon)
 
 ---
 
@@ -26,15 +26,15 @@ A desktop application for managing your EPUB library, organized by series — wi
 - **🖼️ Series Grid** — Browse series as cards (100×140px covers) with dominant-tint coloring, reading progress bars, and skeleton shimmer loading
 - **📖 Volume Detail View** — Per-series view with all volumes, states (read / unread / pending), and bulk status actions
 - **📖 Chapter Excerpt** — The series detail view previews the opening of volume 01's first chapter, read on demand from inside the EPUB (80–1500 chars, table-of-contents safe)
-- **🔍 CTRL+K Search** — Fuzzy-match search across titles and authors with real-time result count
+- **🔍 CTRL+K Search** — Searches series names, every author and every volume title, ignoring accents (`irma` finds `Irmã`). The result count updates as you type and a card matched by a volume says which one
 - **⬆️ Smart Sorting** — Sort by A→Z, Z→A, reading progress, or last-updated date (persisted in localStorage)
 - **⭐ Favorites** — Mark series as favorites from the detail view, filter the grid to just favorites, and spot them at a glance by a gold star on the cover
 - **🌍 Multi-language (i18n)** — Portuguese (PT-PT), English (EN-GB), Japanese (JA-JP), French (FR-FR) with automatic OS detection or a manual choice in Settings, self-hosted fonts (Noto Sans JP for CJK), and full RTL-ready architecture
 - **🌓 Dark & Light Themes** — Pick the theme in Settings; the choice persists and the window is born in the right colour. WCAG-accessible with colored-tint backgrounds derived from cover art
 - **⚙️ Settings Panel** — One place for the theme, the interface language and the About screen, with room for future options
-- **📊 Statistics Dashboard** — Modal with library overview: total series/volumes, read count, progress %, state breakdown chart, largest series, and 30-day activity timeline (pure CSS/SVG)
+- **📊 Statistics Dashboard** — Modal with library overview: total series/volumes, read count, progress %, state breakdown chart, largest series, 30-day activity timeline (pure CSS/SVG) and a library health report
 - **♿ Accessibility First** — Focus-visible outlines, `prefers-reduced-motion`, ARIA live regions, keyboard navigation, WCAG-compliant tooltips and contrast ratios
-- **💾 Persistent State** — Reading progress and series state saved in `userData` JSON
+- **💾 Persistent State** — Reading progress and series state saved in `userData/biblioteca.json`, written atomically with one `.bak`. A damaged file is set aside, recovered from the copy and reported, never overwritten
 - **🔄 Automatic Backup** — Cover images cached and backed up automatically
 
 ---
@@ -61,14 +61,14 @@ Click a screenshot for the full-resolution version.
 
 #### Linux (AppImage)
 
-Download `EPUBShelf-2.3.0.AppImage` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.3.0), then:
+Download `EPUBShelf-2.4.0.AppImage` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.4.0), then:
 
 ```bash
-chmod +x EPUBShelf-2.3.0.AppImage
-./EPUBShelf-2.3.0.AppImage
+chmod +x EPUBShelf-2.4.0.AppImage
+./EPUBShelf-2.4.0.AppImage
 ```
 
-A Debian package is published alongside it: `epub-shelf_2.3.0_amd64.deb`.
+A Debian package is published alongside it: `epub-shelf_2.4.0_amd64.deb`.
 
 #### Linux (Flatpak — build from source)
 
@@ -88,16 +88,16 @@ See [`docs/deployment/FLATHUB-INSTALL.md`](docs/deployment/FLATHUB-INSTALL.md) f
 #### Windows
 
 **Option A: Installer (recommended)**
-Download `EPUBShelf-Setup-2.3.0.exe` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.3.0), double-click to install.
+Download `EPUBShelf-Setup-2.4.0.exe` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.4.0), double-click to install.
 
 > **Windows SmartScreen note**: Since this app is unsigned, Windows may show a warning. Click **"More info"** → **"Run anyway"** to proceed. This is normal for unsigned open-source apps.
 
 **Option B: Portable (no installation, no SmartScreen warning)**
-Download `EPUBShelf-2.3.0.exe`, double-click to run directly. No installation required.
+Download `EPUBShelf-2.4.0.exe`, double-click to run directly. No installation required.
 
 #### macOS
 
-Download `EPUBShelf-2.3.0-arm64.dmg` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.3.0), open it and drag the app to Applications.
+Download `EPUBShelf-2.4.0-arm64.dmg` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.4.0), open it and drag the app to Applications.
 
 The published build is **Apple silicon (arm64)**. There is no Intel `.dmg`.
 
@@ -109,7 +109,7 @@ The published build is **Apple silicon (arm64)**. There is no Intel `.dmg`.
 npm run dist
 ```
 
-The built AppImage appears in `dist/EPUBShelf-2.3.0.AppImage`.
+The built AppImage appears in `dist/EPUBShelf-2.4.0.AppImage`.
 
 ### Build for Windows
 
@@ -124,6 +124,16 @@ npm run dist:win:portable     # Portable .exe (no SmartScreen)
 npm run dist:all              # AppImage + NSIS + portable
 npm run dist:flatpak          # Flatpak dir build
 ```
+
+### What's new in v2.4.0
+
+- **🛡️ Your reading progress survives a damaged file** — `biblioteca.json` is written atomically (temp file, then rename) and keeps one `.bak`. A file that cannot be read is set aside as `biblioteca.corrupt-<date>.json`, the state is recovered from the copy and put back in the main file, so nothing is quarantined twice. A bar above the grid says what happened, once per session.
+- **🔍 Search that finds the book, not just the folder** — Series names, **every** author (not only the first) and every volume title are searched, and accents stop mattering: `irma` finds `Irmã`, `Irmã` finds `irma`. A card matched by a volume shows which one (`↳ Dune Messiah`). The index is built once per library, not on every keystroke.
+- **🩺 Library health** — The Statistics modal ends with a report: the volumes that do not open (named, `Series/file.epub`) and how many volumes have no cover. It reports only; it never deletes.
+- **✍️ Every author, not just the first** — A series with a different author per volume shows the first plus `+N` on the card and the full list in the detail header.
+- **🧪 CI that actually fails** — Every `|| true` is gone, a syntax pass replaces the fake typecheck, the excerpt, state, integrity and search tests run in the `quality` job, and the Playwright job is manual so it cannot pass by default. A red check was proven with a real error before being reverted.
+- **🐛 Fixed** — A rescan with a warm cover cache lost every title and author (they now live in a small sidecar next to the cover); the recovery bar could come back after a rescan and never appeared on a cached start; the light-theme border of that bar was under 3:1 and is now 5.4:1.
+- **🔧 Internal** — Version 2.4.0; 115 translation keys in each of the four locales; `npm run check:ci` covers lint, syntax, modules, excerpt, state, integrity, search and i18n.
 
 ### What's new in v2.3.0
 
