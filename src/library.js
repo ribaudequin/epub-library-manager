@@ -227,22 +227,51 @@ async function scanVolume(filePath, coverCacheDir) {
   let title = name;
   let author = null;
   let coverSrc = null;
+  // `error` is what the integrity report counts. A zip that cannot be opened
+  // means the file is broken; a zip that opens but yields no image only means
+  // the cover is missing. `zipOpened` keeps the two apart.
+  let error = null;
+  let zipOpened = false;
+
+  // An empty file cannot be a zip at all, and AdmZip is not worth trusting
+  // with one.
+  if (stat.size === 0) {
+    return { id, filePath, name, title, author, mtime: stat.mtimeMs, coverSrc, error: 'unreadable' };
+  }
+
+  const metaFile = path.join(coverCacheDir, id + '.json');
+  let metaCached = false;
 
   try {
-    // Disk cache: reuse existing cover if newer than the epub AND valid image
+    // Disk cache: reuse an existing cover if newer than the epub AND a valid
+    // image. The title and author sit in a sidecar, because skipping the zip
+    // would leave the file name as the title and no author at all — a rescan
+    // used to lose both.
     try {
       const coverStat = await fsp.stat(coverFile);
       if (coverStat.mtimeMs >= stat.mtimeMs) {
         const cached = await fsp.readFile(coverFile);
         if (IMAGE_MIME_RE.test(getMimeType(cached))) {
           coverSrc = coverFile;
+          // The sidecar follows the same rule as the cover: it is only read
+          // when it is at least as new as the epub.
+          try {
+            const metaStat = await fsp.stat(metaFile);
+            if (metaStat.mtimeMs >= stat.mtimeMs) {
+              const meta = JSON.parse(await fsp.readFile(metaFile, 'utf8'));
+              if (meta.title) title = meta.title;
+              if (meta.author) author = meta.author;
+              metaCached = true;
+            }
+          } catch {}
         }
       }
     } catch {}
 
-    if (!coverSrc) {
+    if (!coverSrc || !metaCached) {
       const zip = new AdmZip(filePath);
       const entries = zip.getEntries();
+      zipOpened = true;
       const zipObj = {
         getEntries: () => entries,
         getEntry: (name) => entries.find(e => e.entryName === name),
@@ -250,25 +279,35 @@ async function scanVolume(filePath, coverCacheDir) {
       };
       const opfEntry = entries.find(e => !e.isDirectory && /\.opf$/i.test(e.entryName));
       const opfPath = opfEntry ? opfEntry.entryName : null;
+      let parsed = false;
       if (opfPath) {
         try {
           const { title: t, author: a } = await parseOpf(zip, opfPath);
           if (t) title = t;
           if (a) author = a;
+          parsed = true;
         } catch {}
       }
-      const data = extractCoverData(zip, entries, zipObj, opfPath);
-      if (data) {
-        const img = await Jimp.read(data);
-        img.resize({ w: 600 });
-        const compressed = await img.getBuffer('image/jpeg', { quality: 80 });
-        await fsp.writeFile(coverFile, compressed);
-        coverSrc = coverFile;
+      if (parsed) {
+        await fsp.writeFile(metaFile, JSON.stringify({ title, author })).catch(() => {});
+      }
+      if (!coverSrc) {
+        const data = extractCoverData(zip, entries, zipObj, opfPath);
+        if (data) {
+          const img = await Jimp.read(data);
+          img.resize({ w: 600 });
+          const compressed = await img.getBuffer('image/jpeg', { quality: 80 });
+          await fsp.writeFile(coverFile, compressed);
+          coverSrc = coverFile;
+        }
       }
     }
   } catch {
     // ficheiro epub invalido; usa apenas o nome do ficheiro
+    error = zipOpened ? 'no-cover' : 'unreadable';
   }
+
+  if (!error && !coverSrc) error = 'no-cover';
 
   return {
     id,
@@ -278,6 +317,7 @@ async function scanVolume(filePath, coverCacheDir) {
     author,
     mtime: stat.mtimeMs,
     coverSrc,
+    error,
   };
 }
 
@@ -303,11 +343,15 @@ async function scanLibrary(rootPath, coverCacheDir, onProgress) {
   if (onProgress) onProgress({ done: 0, total: totalVolumes });
 
   const seriesList = [];
+  // Counted while scanning, reported once. Nothing here writes to disk.
+  const problems = { unreadable: [], missingCover: 0 };
   let processed = 0;
   for (const { dirPath, dirName, epubFiles } of allSeries) {
     const volumes = [];
     for (const filePath of epubFiles) {
       const volume = await scanVolume(filePath, coverCacheDir);
+      if (volume.error === 'unreadable') problems.unreadable.push(volume.filePath);
+      else if (volume.error === 'no-cover') problems.missingCover++;
       volumes.push(volume);
       processed++;
       if (volume.coverSrc) {
@@ -326,7 +370,10 @@ async function scanLibrary(rootPath, coverCacheDir, onProgress) {
       name: dirName,
       path: dirPath,
       volumeCount: volumes.length,
+      // The first author drives the card and the header; `authors` keeps every
+      // one, so a mixed-author series can say so instead of showing one name.
       author: volumes[0]?.author || null,
+      authors: [...new Set(volumes.map((v) => v.author).filter(Boolean))],
       lastModified: Math.max(...volumes
         .map((v) => v.mtime)
         .filter((t) => t <= Date.now())),
@@ -337,7 +384,7 @@ async function scanLibrary(rootPath, coverCacheDir, onProgress) {
 
   if (onProgress) onProgress({ done: totalVolumes, total: totalVolumes });
 
-  return seriesList;
+  return { series: seriesList, problems };
 }
 
 module.exports = {

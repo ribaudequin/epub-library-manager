@@ -1291,6 +1291,42 @@ main {
   font-size: 14px;
   color: var(--text);
 }
+/* Integrity report: the same card as a chart, but prose and a file list. */
+.stats-integrity {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.stats-integrity h3 {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  color: var(--text);
+}
+.integrity-row {
+  margin: 0 0 8px 0;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.integrity-row:last-child { margin-bottom: 0; }
+.integrity-details {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+.integrity-details summary { cursor: pointer; }
+.integrity-details ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  max-height: 160px;
+  overflow: auto;
+}
+.integrity-details li {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+}
+
 .bar-row {
   display: flex;
   align-items: center;

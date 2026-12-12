@@ -92,6 +92,7 @@ function buildLibraryView(series, state) {
       readCount,
       cover: s.cover,
       author: s.author || null,
+      authors: s.authors || [],
       lastModified: s.lastModified || null,
       seriesState: sState.seriesState || 'ongoing',
       favorite: !!sState.favorite,
@@ -114,7 +115,7 @@ ipcMain.handle('dialog:select-library', async (_event, title) => {
 });
 
 ipcMain.handle('library:scan', async (_event, rootPath) => {
-  if (!rootPath) return { series: [], rootPath: null, state: null };
+  if (!rootPath) return { series: [], rootPath: null, problems: null, state: null };
   const state = await loadState();
   const coverCacheDir = await getCoverCacheDir();
   const win = BrowserWindow.fromWebContents(_event.sender);
@@ -123,10 +124,11 @@ ipcMain.handle('library:scan', async (_event, rootPath) => {
       win.webContents.send('library:progress', p);
     }
   };
-  const series = await scanLibrary(rootPath, coverCacheDir, sendProgress);
+  const { series, problems } = await scanLibrary(rootPath, coverCacheDir, sendProgress);
   const response = {
     series: buildLibraryView(series, state),
     rootPath,
+    problems,
     state: stateNotice,
   };
   // The notice is in this response, so the user is told before any save can
