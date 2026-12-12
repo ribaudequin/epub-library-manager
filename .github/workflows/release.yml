@@ -9,11 +9,16 @@ on:
   pull_request:
     branches:
       - master
+  # The UI checks run here by hand, not on every push. They drive the real app
+  # through Playwright and a virtual display, and they gate nothing until they
+  # have a stable history on a runner.
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  # The required check: no display, no Electron, under two minutes.
   quality:
     runs-on: ubuntu-latest
     steps:
@@ -29,14 +34,43 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # No `|| true` anywhere in this job. It used to be on all three steps,
+      # and it reported a red check as green for months.
       - name: Lint
-        run: npm run lint || true
+        run: npm run lint
 
-      - name: Typecheck
-        run: npm run typecheck || true
+      - name: Syntax
+        run: npm run check:syntax
 
-      - name: Test
-        run: npm test || true
+      - name: Unit checks
+        run: npm test && npm run test:excerpt && npm run i18n:validate
+
+  ui:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install virtual display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb
+
+      - name: Volume preview
+        run: xvfb-run -a npm run test:preview
+
+      - name: Scan cache
+        run: xvfb-run -a npm run test:cache
 
   build:
     env:
