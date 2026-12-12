@@ -79,6 +79,9 @@ function shuffleArray(array) {
 }
 let filteredSeries = [];
 let currentRoot = null;
+// Result of the last scan, for the integrity block in the statistics modal.
+// Memory only: a cached start has no fresh report and must not pretend it has.
+let currentProblems = null;
 let isWatching = false;
 let detailSeriesId = null;
 let currentSort = localStorage.getItem('sortKey') || 'name-asc';
@@ -397,6 +400,45 @@ function renderStats() {
   if (chartsEl) {
     chartsEl.innerHTML = renderStateChart(stats.byState, t) + renderLargestChart(stats.largest, t) + renderActivityChart(stats.activity, t);
   }
+
+  renderIntegrity(t);
+}
+
+// File names, not paths: the folder is already known from the header.
+function baseName(filePath) {
+  return String(filePath).split(/[\\/]/).pop();
+}
+
+// Report only. Nothing here deletes a file or a reading record: a folder that
+// is merely unmounted would lose its progress.
+function renderIntegrity(t) {
+  const el = document.getElementById('stats-integrity');
+  if (!el) return;
+  const problems = currentProblems;
+  if (!problems) {
+    el.innerHTML = `<h3>${t('integrity_title')}</h3><p class="integrity-row">${t('integrity_no_data')}</p>`;
+    return;
+  }
+
+  const rows = [];
+  const unreadable = problems.unreadable || [];
+  if (unreadable.length > 0) {
+    const MAX = 20;
+    const shown = unreadable.slice(0, MAX).map((f) => `<li>${escapeHtml(baseName(f))}</li>`).join('');
+    const more = unreadable.length > MAX
+      ? `<li>${t('integrity_more', { count: unreadable.length - MAX })}</li>`
+      : '';
+    rows.push(`<details class="integrity-details"><summary>${t('integrity_unreadable', { count: unreadable.length })}</summary><ul>${shown}${more}</ul></details>`);
+  }
+  if (problems.missingCover > 0) {
+    rows.push(`<p class="integrity-row">${t('integrity_missing_cover', { count: problems.missingCover })}</p>`);
+  }
+  if (problems.orphans > 0) {
+    rows.push(`<p class="integrity-row">${t('integrity_orphans', { count: problems.orphans })}</p>`);
+  }
+  if (rows.length === 0) rows.push(`<p class="integrity-row">${t('integrity_all_ok')}</p>`);
+
+  el.innerHTML = `<h3>${t('integrity_title')}</h3>${rows.join('')}`;
 }
 
 function renderStateChart(byState, t) {
@@ -762,6 +804,18 @@ function applySort() {
   localStorage.setItem('sortKey', currentSort);
 }
 
+// First author, then "+N" with every name in the tooltip. The detail header lies
+// less than showing one name with no hint that others exist.
+function authorsHtml(s) {
+  const list = s.authors && s.authors.length ? s.authors : (s.author ? [s.author] : []);
+  if (list.length === 0) return '';
+  const extra = list.length - 1;
+  const more = extra > 0
+    ? ` <span class="author-more" title="${escapeHtml(list.join(', '))}">+${extra}</span>`
+    : '';
+  return `${escapeHtml(list[0])}${more}`;
+}
+
 function applyFilter() {
   const q = (filterText || '').toLowerCase().trim();
   if (q === '__fav__') {
@@ -788,7 +842,7 @@ function renderSeriesGrid() {
     card.setAttribute('tabindex', '0');
     const relDate = formatRelativeDate(s.lastModified);
     const badge = s.seriesState ? serieStateBadge(s.seriesState) : '';
-    const authorText = s.author ? escapeHtml(s.author) : '';
+    const authorText = authorsHtml(s);
     const dateText = relDate ? `<small class="series-meta">${relDate}</small>` : '';
     
   const volText = t('series_volume_count', { count: s.volumeCount });
@@ -834,7 +888,11 @@ async function openSeries(id) {
   }
   detailSection.style.removeProperty('--serie-tint');
   $('#detail-title').textContent = s.name;
-  $('#detail-author').textContent = s.author || '';
+  const detailAuthor = $('#detail-author');
+  detailAuthor.innerHTML = authorsHtml(s);
+  const allAuthors = s.authors && s.authors.length ? s.authors : (s.author ? [s.author] : []);
+  if (allAuthors.length > 1) detailAuthor.title = allAuthors.join(', ');
+  else detailAuthor.removeAttribute('title');
   $('#detail-last-updated').textContent = formatRelativeDate(s.lastModified) || '';
   $('#detail-count').textContent = t('detail_count', { count: s.volumeCount });
   $('#detail-read-count').textContent = t('detail_read_count', { count: s.readCount });
@@ -1043,6 +1101,9 @@ async function scanAndRender(root) {
         if (c.version === 1 && c.rootPath === root && c.rootMtime === rootMtime) {
           currentSeries = c.series;
           window.currentSeries = currentSeries;
+          // The cache holds series, not the scan report.
+          currentProblems = null;
+          window.currentProblems = null;
           currentRoot = root;
           applySort(); applyFilter(); renderSeriesGrid();
           $('#empty-state').classList.add('hidden');
@@ -1068,6 +1129,8 @@ async function scanAndRender(root) {
     showStateProblem(result.state);
     currentSeries = result.series;
     window.currentSeries = currentSeries;
+    currentProblems = result.problems || null;
+    window.currentProblems = currentProblems;
     currentRoot = result.rootPath;
     try {
       const { cacheKey, rootMtime } = await window.api.getMtime(root);
