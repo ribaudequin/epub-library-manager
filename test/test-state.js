@@ -70,6 +70,12 @@ async function check(name, fn) {
     assert.ok(result.corruptPath, 'the path of the kept copy is returned');
     assert.ok(fs.existsSync(result.corruptPath), 'the corrupt file is set aside, not deleted');
     assert.ok(fs.readFileSync(result.corruptPath, 'utf8').length < raw.length);
+
+    assert.deepStrictEqual(JSON.parse(await fsp.readFile(main, 'utf8')), SAMPLE, 'the primary file is restored');
+    const second = await loadState(dir);
+    assert.strictEqual(second.recovered, 'clean');
+    const corrupts = (await fsp.readdir(dir)).filter((name) => name.startsWith('biblioteca.corrupt-'));
+    assert.strictEqual(corrupts.length, 1, 'a later start does not quarantine the file again');
   });
 
   await check('a valid .tmp with no main file is loaded', async (dir) => {
@@ -79,7 +85,7 @@ async function check(name, fn) {
     const result = await loadState(dir);
     assert.strictEqual(result.recovered, 'backup');
     assert.deepStrictEqual(result.state, SAMPLE);
-    assert.ok(!fs.existsSync(main), 'the temporary file is used, not renamed into place');
+    assert.deepStrictEqual(JSON.parse(await fsp.readFile(main, 'utf8')), SAMPLE, 'the primary file is restored from .tmp');
   });
 
   await check('a first launch returns an empty state and writes nothing', async (dir) => {

@@ -145,6 +145,10 @@ async function loadState(dir) {
     const copy = await tryParse(candidate);
     if (copy.state) {
       lockedDirs.delete(dir);
+      // Put the recovered state back in the primary file. Without this the
+      // copy stays the only readable file, and a directory that cannot be
+      // written keeps being read from .bak on every start.
+      await writeAtomic(paths.main, JSON.stringify(copy.state, null, 2)).catch(() => {});
       return { state: copy.state, recovered: 'backup', problem, copyPath: candidate, corruptPath };
     }
   }
