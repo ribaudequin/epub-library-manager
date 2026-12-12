@@ -997,16 +997,21 @@ function showCacheStatus(fromCache, count) {
 
 // One line above the grid, this session only. The scan response carries the
 // result of the state load, so this needs no extra IPC call and no setting.
+// `stateProblemShown` keeps a rescan from bringing back a bar the user closed:
+// the notice is per session, not per scan.
+let stateProblemShown = false;
+
 function showStateProblem(state) {
   const bar = $('#state-problem');
   const text = $('#state-problem-text');
   if (!bar || !text) return;
-  if (!state || !state.problem) {
+  if (!state || !state.problem || stateProblemShown) {
     bar.classList.add('hidden');
     return;
   }
   text.textContent = t('state_problem_banner', { path: state.copyPath || '' });
   bar.classList.remove('hidden');
+  stateProblemShown = true;
 }
 
 async function cacheCurrentSeries() {
