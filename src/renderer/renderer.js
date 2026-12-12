@@ -816,19 +816,21 @@ function authorSummary(s) {
   return `${escapeHtml(list[0])}${extra > 0 ? ` +${extra}` : ''}`;
 }
 
+// Built once per series list (search.js), not on every keystroke. `matchTitles`
+// holds the volume that matched, so a card can say where the hit came from.
+let searchIndex = null;
+let matchTitles = new Map();
+
+function resetSearch() {
+  searchIndex = null;
+  matchTitles = new Map();
+}
+
 function applyFilter() {
-  const q = (filterText || '').toLowerCase().trim();
-  if (q === '__fav__') {
-    filteredSeries = currentSeries.filter((s) => s.favorite);
-  } else if (!q) {
-    filteredSeries = [...currentSeries];
-  } else {
-    filteredSeries = currentSeries.filter(
-      (s) =>
-        s.name.toLowerCase().includes(q) ||
-        (s.author && s.author.toLowerCase().includes(q))
-    );
-  }
+  if (!searchIndex) searchIndex = window.SearchCore.buildIndex(currentSeries);
+  const result = window.SearchCore.filterSeries(searchIndex, currentSeries, filterText);
+  filteredSeries = result.list;
+  matchTitles = result.titles;
 }
 
 function renderSeriesGrid() {
@@ -843,6 +845,7 @@ function renderSeriesGrid() {
     const relDate = formatRelativeDate(s.lastModified);
     const badge = s.seriesState ? serieStateBadge(s.seriesState) : '';
     const authorText = authorSummary(s);
+    const matchedVolume = matchTitles.get(s.id);
     const dateText = relDate ? `<small class="series-meta">${relDate}</small>` : '';
     
   const volText = t('series_volume_count', { count: s.volumeCount });
@@ -853,6 +856,7 @@ function renderSeriesGrid() {
       ${s.favorite ? `<span class="fav-star" role="img" aria-label="${t('btn_favorite')}">★</span>` : ''}
       <div class="series-info">
         <h3>${escapeHtml(s.name)}</h3>
+        ${matchedVolume ? `<p class="series-match">↳ ${escapeHtml(matchedVolume)}</p>` : ''}
         <p class="series-author">${authorText}</p>
         <p>${volText} · ${readText}</p>
         ${dateText}
@@ -1099,6 +1103,7 @@ async function scanAndRender(root) {
           window.currentSeries = currentSeries;
           // The cache holds series, not the scan report.
           currentProblems = null;
+          resetSearch();
           currentRoot = root;
           applySort(); applyFilter(); renderSeriesGrid();
           $('#empty-state').classList.add('hidden');
@@ -1125,6 +1130,7 @@ async function scanAndRender(root) {
     currentSeries = result.series;
     window.currentSeries = currentSeries;
     currentProblems = result.problems || null;
+    resetSearch();
     currentRoot = result.rootPath;
     try {
       const { cacheKey, rootMtime } = await window.api.getMtime(root);
