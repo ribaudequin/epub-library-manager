@@ -325,6 +325,8 @@ function updateI18nLabels() {
   SERIE_STATE_TOOLTIP.completed = t('serie_state_completed');
   SERIE_STATE_TOOLTIP.cancelled = t('serie_state_cancelled');
   SERIE_STATE_TOOLTIP.hiatus = t('serie_state_hiatus');
+  const problemClose = $('#state-problem-close');
+  if (problemClose) problemClose.setAttribute('aria-label', t('state_problem_dismiss'));
 }
 
 // === Theme Management ===
@@ -993,6 +995,25 @@ function showCacheStatus(fromCache, count) {
   el._ht = setTimeout(() => { el.style.opacity = '0'; }, 3500);
 }
 
+// One line above the grid, this session only. The result of the state load
+// arrives with library:get-root at boot and with library:scan, so this needs no
+// extra IPC call and no setting. `stateProblemShown` keeps a rescan from
+// bringing back a bar the user closed: the notice is per session, not per scan.
+let stateProblemShown = false;
+
+function showStateProblem(state) {
+  const bar = $('#state-problem');
+  const text = $('#state-problem-text');
+  if (!bar || !text) return;
+  if (!state || !state.problem || stateProblemShown) {
+    bar.classList.add('hidden');
+    return;
+  }
+  text.textContent = t('state_problem_banner', { path: state.copyPath || '' });
+  bar.classList.remove('hidden');
+  stateProblemShown = true;
+}
+
 async function cacheCurrentSeries() {
   if (!currentRoot) return;
   try {
@@ -1044,6 +1065,7 @@ async function scanAndRender(root) {
   $('#btn-scan').classList.add('hidden');
   try {
     const result = await window.api.scan(root);
+    showStateProblem(result.state);
     currentSeries = result.series;
     window.currentSeries = currentSeries;
     currentRoot = result.rootPath;
@@ -1214,6 +1236,10 @@ $('#btn-scan').addEventListener('click', async () => {
 });
 
 $('#btn-back').addEventListener('click', backToSeries);
+
+$('#state-problem-close').addEventListener('click', () => {
+  $('#state-problem').classList.add('hidden');
+});
 
 $('#toggle-all-status').addEventListener('click', async () => {
   const s = currentSeries.find((x) => x.id === detailSeriesId);
@@ -1436,7 +1462,14 @@ $('#sort-select').value = currentSort;
     });
   });
 
-  const root = testRoot || await window.api.getRoot();
+  // library:get-root carries the state notice as well as the root, because a
+  // cached start renders from localStorage and never reaches library:scan.
+  let root = testRoot;
+  if (!root) {
+    const boot = await window.api.getRoot();
+    showStateProblem(boot.state);
+    root = boot.rootPath;
+  }
   if (root) {
     await scanAndRender(root);
   } else {

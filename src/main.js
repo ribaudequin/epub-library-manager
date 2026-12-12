@@ -4,9 +4,9 @@ const fsp = require('fs/promises');
 const fs = require('fs');
 const crypto = require('crypto');
 const { scanLibrary, getMimeType, extractExcerpt } = require('./library');
+const { loadState: loadStateFrom, saveState: saveStateTo, unlockSaves } = require('./state');
 
 let mainWindow = null;
-let stateFile = null;
 let fileWatcher = null;
 
 if (process.env.TEST_USERDATA) {
@@ -26,25 +26,27 @@ const SERIE_STATE_LABEL = {
   hiatus: 'Hiatus',
 };
 
-function getStatePath() {
-  if (!stateFile) {
-    stateFile = path.join(app.getPath('userData'), 'biblioteca.json');
-  }
-  return stateFile;
-}
+// What the last load had to say about the file, handed to the renderer with the
+// scan result. Null after a clean load, so nothing is shown and nothing travels.
+let stateNotice = null;
 
 async function loadState() {
-  try {
-    const raw = await fsp.readFile(getStatePath(), 'utf8');
-    return JSON.parse(raw);
-  } catch {
-    return { rootPath: null, series: {} };
-  }
+  const userData = app.getPath('userData');
+  const result = await loadStateFrom(userData);
+  stateNotice = result.problem
+    ? {
+        recovered: result.recovered,
+        problem: result.problem,
+        // One path for the banner: the copy that was used, else the broken file
+        // that is still on disk because it could not be moved aside.
+        copyPath: result.copyPath || result.corruptPath || path.join(userData, 'biblioteca.json'),
+      }
+    : null;
+  return result.state;
 }
 
 async function saveState(state) {
-  await fsp.mkdir(path.dirname(getStatePath()), { recursive: true });
-  await fsp.writeFile(getStatePath(), JSON.stringify(state, null, 2), 'utf8');
+  await saveStateTo(app.getPath('userData'), state);
 }
 
 async function getCoverCacheDir() {
@@ -112,7 +114,7 @@ ipcMain.handle('dialog:select-library', async (_event, title) => {
 });
 
 ipcMain.handle('library:scan', async (_event, rootPath) => {
-  if (!rootPath) return { series: [], rootPath: null };
+  if (!rootPath) return { series: [], rootPath: null, state: null };
   const state = await loadState();
   const coverCacheDir = await getCoverCacheDir();
   const win = BrowserWindow.fromWebContents(_event.sender);
@@ -122,10 +124,15 @@ ipcMain.handle('library:scan', async (_event, rootPath) => {
     }
   };
   const series = await scanLibrary(rootPath, coverCacheDir, sendProgress);
-  return {
+  const response = {
     series: buildLibraryView(series, state),
     rootPath,
+    state: stateNotice,
   };
+  // The notice is in this response, so the user is told before any save can
+  // run. The lock exists only to stop a silent overwrite ahead of this point.
+  unlockSaves(app.getPath('userData'));
+  return response;
 });
 
 ipcMain.handle('library:mtime', async (_event, rootPath) => {
@@ -179,7 +186,13 @@ ipcMain.handle('library:set-favorite', async (_event, { seriesId, favorite }) =>
 
 ipcMain.handle('library:get-root', async () => {
   const state = await loadState();
-  return state.rootPath || null;
+  const response = { rootPath: state.rootPath || null, state: stateNotice };
+  // A cached start renders from localStorage and never calls library:scan, so
+  // this response is the only place the notice reaches the renderer. The
+  // unlock must happen here too, or the directory stays read-only for the whole
+  // session and every status change fails.
+  unlockSaves(app.getPath('userData'));
+  return response;
 });
 
 ipcMain.handle('library:excerpt', async (_event, filePath) => {

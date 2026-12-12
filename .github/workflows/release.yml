@@ -43,7 +43,7 @@ jobs:
         run: npm run check:syntax
 
       - name: Unit checks
-        run: npm test && npm run test:excerpt && npm run i18n:validate
+        run: npm test && npm run test:excerpt && npm run test:state && npm run i18n:validate
 
   ui:
     if: github.event_name == 'workflow_dispatch'
