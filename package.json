@@ -18,10 +18,11 @@
     "test:cache": "node test/test-cache.js",
     "test:preview": "node test/test-volume-preview.js",
     "test:excerpt": "node test/test-excerpt.js",
+    "test:state": "node test/test-state.js",
     "test:favorites": "node test/screenshot-favorites.js",
     "lint": "node test/lint.js",
     "check:syntax": "node scripts/syntax-check.js",
-    "check:ci": "npm run lint && npm run check:syntax && npm test && npm run test:excerpt && npm run i18n:validate",
+    "check:ci": "npm run lint && npm run check:syntax && npm test && npm run test:excerpt && npm run test:state && npm run i18n:validate",
     "i18n:validate": "node scripts/i18n-validate.js",
     "i18n:test": "playwright test test/i18n.spec.js",
     "memory:snapshot": "bash scripts/snapshot-memory.sh"
