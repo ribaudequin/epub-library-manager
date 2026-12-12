@@ -86,6 +86,9 @@ let isWatching = false;
 let detailSeriesId = null;
 let currentSort = localStorage.getItem('sortKey') || 'name-asc';
 let filterText = '';
+// Bumped when the cached series shape changes: a v1 entry has no `authors`
+// (added in v2.4.0), so a warm cache from an older build would miss them.
+const CACHE_VERSION = 2;
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -816,18 +819,18 @@ function authorSummary(s) {
   return `${escapeHtml(list[0])}${extra > 0 ? ` +${extra}` : ''}`;
 }
 
-// Built once per series list (search.js), not on every keystroke. `matchTitles`
-// holds the volume that matched, so a card can say where the hit came from.
+// One index per series list. `currentSeries` is replaced, never mutated, by a
+// scan or a cache load, so comparing the array is enough to spot a stale index.
+// `matchTitles` holds the volume that matched, so a card can say where.
 let searchIndex = null;
+let indexedList = null;
 let matchTitles = new Map();
 
-function resetSearch() {
-  searchIndex = null;
-  matchTitles = new Map();
-}
-
 function applyFilter() {
-  if (!searchIndex) searchIndex = window.SearchCore.buildIndex(currentSeries);
+  if (indexedList !== currentSeries) {
+    searchIndex = window.SearchCore.buildIndex(currentSeries);
+    indexedList = currentSeries;
+  }
   const result = window.SearchCore.filterSeries(searchIndex, currentSeries, filterText);
   filteredSeries = result.list;
   matchTitles = result.titles;
@@ -1081,7 +1084,7 @@ async function cacheCurrentSeries() {
     // fresh scan that picks up updated read states from userData.json
     const mtime = Date.now();
     localStorage.setItem(cacheKey, JSON.stringify({
-      version: 1, rootPath: currentRoot, rootMtime: mtime,
+      version: CACHE_VERSION, rootPath: currentRoot, rootMtime: mtime,
       lastScan: mtime, series: currentSeries,
     }));
   } catch {}
@@ -1098,12 +1101,11 @@ async function scanAndRender(root) {
       const raw = localStorage.getItem(cacheKey);
       if (raw) {
         const c = JSON.parse(raw);
-        if (c.version === 1 && c.rootPath === root && c.rootMtime === rootMtime) {
+        if (c.version === CACHE_VERSION && c.rootPath === root && c.rootMtime === rootMtime) {
           currentSeries = c.series;
           window.currentSeries = currentSeries;
           // The cache holds series, not the scan report.
           currentProblems = null;
-          resetSearch();
           currentRoot = root;
           applySort(); applyFilter(); renderSeriesGrid();
           $('#empty-state').classList.add('hidden');
@@ -1130,12 +1132,11 @@ async function scanAndRender(root) {
     currentSeries = result.series;
     window.currentSeries = currentSeries;
     currentProblems = result.problems || null;
-    resetSearch();
     currentRoot = result.rootPath;
     try {
       const { cacheKey, rootMtime } = await window.api.getMtime(root);
       if (cacheKey && rootMtime) localStorage.setItem(cacheKey, JSON.stringify({
-        version: 1, rootPath: root, rootMtime, lastScan: Date.now(), series: currentSeries,
+        version: CACHE_VERSION, rootPath: root, rootMtime, lastScan: Date.now(), series: currentSeries,
       }));
     } catch {}
     applySort(); applyFilter(); renderSeriesGrid();

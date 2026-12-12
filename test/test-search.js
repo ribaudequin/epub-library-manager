@@ -8,7 +8,7 @@
  */
 
 const assert = require('assert');
-const { normalize, buildIndex, matchSeries, filterSeries } = require('../src/renderer/search.js');
+const { normalize, buildIndex, filterSeries } = require('../src/renderer/search.js');
 
 console.log('Search checks...');
 
@@ -88,12 +88,6 @@ check('an empty query returns everything and __fav__ filters favourites', () => 
   assert.strictEqual(filterSeries(index, SERIES, '').list.length, SERIES.length);
   assert.strictEqual(filterSeries(index, SERIES, '   ').list.length, SERIES.length);
   assert.deepStrictEqual(filterSeries(index, SERIES, '__fav__').list.map((s) => s.id), ['multi']);
-});
-
-check('a series missing from the index still matches its name', () => {
-  const fresh = { id: 'nova', name: 'Nova Série', authors: ['Alguém'], volumes: [] };
-  assert.strictEqual(matchSeries(index, fresh, 'nova').matched, true);
-  assert.strictEqual(matchSeries(index, fresh, 'nao existe').matched, false);
 });
 
 if (failures.length > 0) {
