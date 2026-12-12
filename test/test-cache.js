@@ -86,7 +86,7 @@ async function runTests() {
     }, cacheKey);
 
     const hasSeries = cacheObj &&
-      cacheObj.version === 1 &&
+      cacheObj.version === 2 &&
       cacheObj.rootPath === TEST_LIBRARY &&
       Array.isArray(cacheObj.series) &&
       cacheObj.series.length > 0;

@@ -86,6 +86,9 @@ let isWatching = false;
 let detailSeriesId = null;
 let currentSort = localStorage.getItem('sortKey') || 'name-asc';
 let filterText = '';
+// Bumped when the cached series shape changes: a v1 entry has no `authors`
+// (added in v2.4.0), so a warm cache from an older build would miss them.
+const CACHE_VERSION = 2;
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -816,19 +819,21 @@ function authorSummary(s) {
   return `${escapeHtml(list[0])}${extra > 0 ? ` +${extra}` : ''}`;
 }
 
+// One index per series list. `currentSeries` is replaced, never mutated, by a
+// scan or a cache load, so comparing the array is enough to spot a stale index.
+// `matchTitles` holds the volume that matched, so a card can say where.
+let searchIndex = null;
+let indexedList = null;
+let matchTitles = new Map();
+
 function applyFilter() {
-  const q = (filterText || '').toLowerCase().trim();
-  if (q === '__fav__') {
-    filteredSeries = currentSeries.filter((s) => s.favorite);
-  } else if (!q) {
-    filteredSeries = [...currentSeries];
-  } else {
-    filteredSeries = currentSeries.filter(
-      (s) =>
-        s.name.toLowerCase().includes(q) ||
-        (s.author && s.author.toLowerCase().includes(q))
-    );
+  if (indexedList !== currentSeries) {
+    searchIndex = window.SearchCore.buildIndex(currentSeries);
+    indexedList = currentSeries;
   }
+  const result = window.SearchCore.filterSeries(searchIndex, currentSeries, filterText);
+  filteredSeries = result.list;
+  matchTitles = result.titles;
 }
 
 function renderSeriesGrid() {
@@ -843,6 +848,7 @@ function renderSeriesGrid() {
     const relDate = formatRelativeDate(s.lastModified);
     const badge = s.seriesState ? serieStateBadge(s.seriesState) : '';
     const authorText = authorSummary(s);
+    const matchedVolume = matchTitles.get(s.id);
     const dateText = relDate ? `<small class="series-meta">${relDate}</small>` : '';
     
   const volText = t('series_volume_count', { count: s.volumeCount });
@@ -853,6 +859,7 @@ function renderSeriesGrid() {
       ${s.favorite ? `<span class="fav-star" role="img" aria-label="${t('btn_favorite')}">★</span>` : ''}
       <div class="series-info">
         <h3>${escapeHtml(s.name)}</h3>
+        ${matchedVolume ? `<p class="series-match">↳ ${escapeHtml(matchedVolume)}</p>` : ''}
         <p class="series-author">${authorText}</p>
         <p>${volText} · ${readText}</p>
         ${dateText}
@@ -1077,7 +1084,7 @@ async function cacheCurrentSeries() {
     // fresh scan that picks up updated read states from userData.json
     const mtime = Date.now();
     localStorage.setItem(cacheKey, JSON.stringify({
-      version: 1, rootPath: currentRoot, rootMtime: mtime,
+      version: CACHE_VERSION, rootPath: currentRoot, rootMtime: mtime,
       lastScan: mtime, series: currentSeries,
     }));
   } catch {}
@@ -1094,7 +1101,7 @@ async function scanAndRender(root) {
       const raw = localStorage.getItem(cacheKey);
       if (raw) {
         const c = JSON.parse(raw);
-        if (c.version === 1 && c.rootPath === root && c.rootMtime === rootMtime) {
+        if (c.version === CACHE_VERSION && c.rootPath === root && c.rootMtime === rootMtime) {
           currentSeries = c.series;
           window.currentSeries = currentSeries;
           // The cache holds series, not the scan report.
@@ -1129,7 +1136,7 @@ async function scanAndRender(root) {
     try {
       const { cacheKey, rootMtime } = await window.api.getMtime(root);
       if (cacheKey && rootMtime) localStorage.setItem(cacheKey, JSON.stringify({
-        version: 1, rootPath: root, rootMtime, lastScan: Date.now(), series: currentSeries,
+        version: CACHE_VERSION, rootPath: root, rootMtime, lastScan: Date.now(), series: currentSeries,
       }));
     } catch {}
     applySort(); applyFilter(); renderSeriesGrid();

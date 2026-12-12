@@ -755,6 +755,17 @@ main {
   color: var(--text-dim);
 }
 
+/* Where a search hit came from: a volume title under the series name. Only
+   rendered while a query is active. */
+.series-match {
+  margin: 0 0 2px;
+  font-size: 12px;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .series-author {
   font-size: 0.8rem;
   color: var(--accent);
