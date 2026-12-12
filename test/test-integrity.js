@@ -15,7 +15,7 @@ const path = require('path');
 const AdmZip = require('adm-zip');
 const { Jimp } = require('jimp');
 const { scanLibrary } = require('../src/library');
-const { countOrphans, statePaths } = require('../src/state');
+const { statePaths } = require('../src/state');
 
 console.log('Integrity checks...');
 
@@ -117,7 +117,7 @@ async function check(name, fn) {
     assert.strictEqual(scan.problems.unreadable.length, 1, 'authors do not add problems');
   });
 
-  await check('a deleted volume leaves one orphan and the scan writes nothing', async (dir) => {
+  await check('a deleted volume leaves the state file untouched', async (dir) => {
     const alpha = scan.series.find((s) => s.name === 'Alpha');
     const deletedId = alpha.volumes[1].id;
     const stateFile = statePaths(dir).main;
@@ -131,7 +131,6 @@ async function check(name, fn) {
 
     assert.strictEqual(await fsp.readFile(stateFile, 'utf8'), before, 'a scan never writes to biblioteca.json');
     const updated = after.series.find((s) => s.name === 'Alpha');
-    assert.strictEqual(countOrphans(after.series, state), 1, 'the removed volume is one orphan');
     assert.deepStrictEqual(updated.authors, ['Author A'], 'the series now has one author');
     // Warm cover cache: the metadata sidecar must keep the title and author,
     // or every rescan would show file names and no authors.

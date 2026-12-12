@@ -4,7 +4,7 @@ const fsp = require('fs/promises');
 const fs = require('fs');
 const crypto = require('crypto');
 const { scanLibrary, getMimeType, extractExcerpt } = require('./library');
-const { loadState: loadStateFrom, saveState: saveStateTo, unlockSaves, countOrphans } = require('./state');
+const { loadState: loadStateFrom, saveState: saveStateTo, unlockSaves } = require('./state');
 
 let mainWindow = null;
 let fileWatcher = null;
@@ -125,12 +125,8 @@ ipcMain.handle('library:scan', async (_event, rootPath) => {
     }
   };
   const { series, problems } = await scanLibrary(rootPath, coverCacheDir, sendProgress);
-  const view = buildLibraryView(series, state);
-  // Orphans need both sides, so they are counted here and nowhere else. The
-  // report only reads them: no channel deletes a state entry.
-  problems.orphans = countOrphans(series, state);
   const response = {
-    series: view,
+    series: buildLibraryView(series, state),
     rootPath,
     problems,
     state: stateNotice,

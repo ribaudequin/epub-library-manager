@@ -253,10 +253,12 @@ async function scanVolume(filePath, coverCacheDir) {
         const cached = await fsp.readFile(coverFile);
         if (IMAGE_MIME_RE.test(getMimeType(cached))) {
           coverSrc = coverFile;
+          // The sidecar follows the same rule as the cover: it is only read
+          // when it is at least as new as the epub.
           try {
-            const meta = JSON.parse(await fsp.readFile(metaFile, 'utf8'));
-            // Only an unchanged epub may use it.
-            if (meta.mtime === stat.mtimeMs) {
+            const metaStat = await fsp.stat(metaFile);
+            if (metaStat.mtimeMs >= stat.mtimeMs) {
+              const meta = JSON.parse(await fsp.readFile(metaFile, 'utf8'));
               if (meta.title) title = meta.title;
               if (meta.author) author = meta.author;
               metaCached = true;
@@ -287,7 +289,7 @@ async function scanVolume(filePath, coverCacheDir) {
         } catch {}
       }
       if (parsed) {
-        await fsp.writeFile(metaFile, JSON.stringify({ title, author, mtime: stat.mtimeMs })).catch(() => {});
+        await fsp.writeFile(metaFile, JSON.stringify({ title, author })).catch(() => {});
       }
       if (!coverSrc) {
         const data = extractCoverData(zip, entries, zipObj, opfPath);
@@ -342,7 +344,7 @@ async function scanLibrary(rootPath, coverCacheDir, onProgress) {
 
   const seriesList = [];
   // Counted while scanning, reported once. Nothing here writes to disk.
-  const problems = { unreadable: [], missingCover: 0, orphans: 0 };
+  const problems = { unreadable: [], missingCover: 0 };
   let processed = 0;
   for (const { dirPath, dirName, epubFiles } of allSeries) {
     const volumes = [];
