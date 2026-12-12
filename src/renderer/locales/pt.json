@@ -65,7 +65,6 @@
   "integrity_no_data": "Actualize a biblioteca para verificar a integridade.",
   "integrity_unreadable": "{count} volume(s) não abrem",
   "integrity_missing_cover": "{count} volume(s) sem capa",
-  "integrity_orphans": "{count} registo(s) de leitura sem ficheiro",
   "integrity_more": "e mais {count}",
   "integrity_all_ok": "Nenhum problema encontrado.",
   "state_ongoing": "Em andamento",

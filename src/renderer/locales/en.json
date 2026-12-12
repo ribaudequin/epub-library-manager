@@ -65,7 +65,6 @@
   "integrity_no_data": "Refresh the library to check its integrity.",
   "integrity_unreadable": "{count} volume(s) could not be opened",
   "integrity_missing_cover": "{count} volume(s) have no cover",
-  "integrity_orphans": "{count} reading record(s) with no file",
   "integrity_more": "and {count} more",
   "integrity_all_ok": "No problems found.",
   "state_ongoing": "Ongoing",

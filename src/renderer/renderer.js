@@ -404,13 +404,14 @@ function renderStats() {
   renderIntegrity(t);
 }
 
-// File names, not paths: the folder is already known from the header.
-function baseName(filePath) {
-  return String(filePath).split(/[\\/]/).pop();
+// The last two path segments: a bare file name repeats across series.
+function shortPath(filePath) {
+  const parts = String(filePath).split(/[\\/]/).filter(Boolean);
+  return parts.slice(-2).join('/');
 }
 
-// Report only. Nothing here deletes a file or a reading record: a folder that
-// is merely unmounted would lose its progress.
+// Report only. Nothing here deletes a file: a folder that is merely unmounted
+// would lose its reading progress.
 function renderIntegrity(t) {
   const el = document.getElementById('stats-integrity');
   if (!el) return;
@@ -424,7 +425,7 @@ function renderIntegrity(t) {
   const unreadable = problems.unreadable || [];
   if (unreadable.length > 0) {
     const MAX = 20;
-    const shown = unreadable.slice(0, MAX).map((f) => `<li>${escapeHtml(baseName(f))}</li>`).join('');
+    const shown = unreadable.slice(0, MAX).map((f) => `<li>${escapeHtml(shortPath(f))}</li>`).join('');
     const more = unreadable.length > MAX
       ? `<li>${t('integrity_more', { count: unreadable.length - MAX })}</li>`
       : '';
@@ -432,9 +433,6 @@ function renderIntegrity(t) {
   }
   if (problems.missingCover > 0) {
     rows.push(`<p class="integrity-row">${t('integrity_missing_cover', { count: problems.missingCover })}</p>`);
-  }
-  if (problems.orphans > 0) {
-    rows.push(`<p class="integrity-row">${t('integrity_orphans', { count: problems.orphans })}</p>`);
   }
   if (rows.length === 0) rows.push(`<p class="integrity-row">${t('integrity_all_ok')}</p>`);
 
@@ -804,16 +802,18 @@ function applySort() {
   localStorage.setItem('sortKey', currentSort);
 }
 
-// First author, then "+N" with every name in the tooltip. The detail header lies
-// less than showing one name with no hint that others exist.
-function authorsHtml(s) {
-  const list = s.authors && s.authors.length ? s.authors : (s.author ? [s.author] : []);
+function seriesAuthors(s) {
+  return s.authors && s.authors.length ? s.authors : (s.author ? [s.author] : []);
+}
+
+// The card shows the first author and how many others exist. The detail header
+// lists every name as plain text: nothing is left to a tooltip that a keyboard
+// or a screen reader cannot reach.
+function authorSummary(s) {
+  const list = seriesAuthors(s);
   if (list.length === 0) return '';
   const extra = list.length - 1;
-  const more = extra > 0
-    ? ` <span class="author-more" title="${escapeHtml(list.join(', '))}">+${extra}</span>`
-    : '';
-  return `${escapeHtml(list[0])}${more}`;
+  return `${escapeHtml(list[0])}${extra > 0 ? ` +${extra}` : ''}`;
 }
 
 function applyFilter() {
@@ -842,7 +842,7 @@ function renderSeriesGrid() {
     card.setAttribute('tabindex', '0');
     const relDate = formatRelativeDate(s.lastModified);
     const badge = s.seriesState ? serieStateBadge(s.seriesState) : '';
-    const authorText = authorsHtml(s);
+    const authorText = authorSummary(s);
     const dateText = relDate ? `<small class="series-meta">${relDate}</small>` : '';
     
   const volText = t('series_volume_count', { count: s.volumeCount });
@@ -888,11 +888,7 @@ async function openSeries(id) {
   }
   detailSection.style.removeProperty('--serie-tint');
   $('#detail-title').textContent = s.name;
-  const detailAuthor = $('#detail-author');
-  detailAuthor.innerHTML = authorsHtml(s);
-  const allAuthors = s.authors && s.authors.length ? s.authors : (s.author ? [s.author] : []);
-  if (allAuthors.length > 1) detailAuthor.title = allAuthors.join(', ');
-  else detailAuthor.removeAttribute('title');
+  $('#detail-author').textContent = seriesAuthors(s).join(', ');
   $('#detail-last-updated').textContent = formatRelativeDate(s.lastModified) || '';
   $('#detail-count').textContent = t('detail_count', { count: s.volumeCount });
   $('#detail-read-count').textContent = t('detail_read_count', { count: s.readCount });
@@ -1103,7 +1099,6 @@ async function scanAndRender(root) {
           window.currentSeries = currentSeries;
           // The cache holds series, not the scan report.
           currentProblems = null;
-          window.currentProblems = null;
           currentRoot = root;
           applySort(); applyFilter(); renderSeriesGrid();
           $('#empty-state').classList.add('hidden');
@@ -1130,7 +1125,6 @@ async function scanAndRender(root) {
     currentSeries = result.series;
     window.currentSeries = currentSeries;
     currentProblems = result.problems || null;
-    window.currentProblems = currentProblems;
     currentRoot = result.rootPath;
     try {
       const { cacheKey, rootMtime } = await window.api.getMtime(root);

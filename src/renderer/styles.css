@@ -1326,11 +1326,7 @@ main {
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 12px;
 }
-.author-more {
-  color: var(--text-dim);
-  font-size: 0.85em;
-  cursor: help;
-}
+
 .bar-row {
   display: flex;
   align-items: center;
