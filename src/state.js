@@ -161,4 +161,25 @@ function unlockSaves(dir) {
   lockedDirs.delete(dir);
 }
 
-module.exports = { loadState, saveState, unlockSaves, emptyState, statePaths };
+/**
+ * Reading records whose file the scan did not find: a deleted series folder or
+ * a deleted volume. Counted for the integrity report only — nothing removes
+ * them, because a folder that is only unmounted would lose its progress.
+ *
+ * @param {Array<{id: string, volumes: Array<{id: string}>}>} series
+ */
+function countOrphans(series, state) {
+  const volumesById = new Map(series.map((s) => [s.id, new Set(s.volumes.map((v) => v.id))]));
+  let count = 0;
+  for (const [seriesId, entry] of Object.entries(state.series || {})) {
+    const known = volumesById.get(seriesId) || new Set();
+    for (const key of Object.keys(entry)) {
+      // `seriesState` and `favorite` describe the series, not a volume.
+      if (key === 'seriesState' || key === 'favorite') continue;
+      if (!known.has(key)) count++;
+    }
+  }
+  return count;
+}
+
+module.exports = { loadState, saveState, unlockSaves, emptyState, statePaths, countOrphans };
