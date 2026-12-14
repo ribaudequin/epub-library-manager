@@ -37,8 +37,9 @@ jobs:
           
           echo "Changed MD files: $FILES"
           
-          # Check for sensitive files
-          SENSITIVE=$(echo "$FILES" | grep -E '(MEMORY|PLANO|TODO)\.md$' || true)
+          # Check for sensitive files. Root only: docs/plans/PLAN-I18N-READINESS.md
+          # is tracked on purpose and must not match.
+          SENSITIVE=$(echo "$FILES" | grep -E '^(MEMORY|MEMORY-ARCHIVE|PLANO|TODO|AGENTS)\.md$|^PLAN[^/]*\.md$' || true)
           
           if [ -n "$SENSITIVE" ]; then
             echo ""
@@ -46,7 +47,7 @@ jobs:
             echo "║  🚫 BLOCKED — Sensitive MD files detected!              ║"
             echo "╠══════════════════════════════════════════════════════════╣"
             echo "║  Files: $SENSITIVE"
-            echo "║  MEMORY.md / PLANO.md / TODO.md are private.           ║"
+            echo "║  MEMORY / PLAN / TODO / AGENTS.md are private.         ║"
             echo "║  These files must remain local-only.                   ║"
             echo "║                                                        ║"
             echo "║  Remove from commit:                                   ║"
@@ -78,5 +79,15 @@ jobs:
             echo "❌ TODO.md not in .gitignore"
             exit 1
           fi
-          
+
+          if ! grep -q "^AGENTS\.md$" .gitignore; then
+            echo "❌ AGENTS.md not in .gitignore"
+            exit 1
+          fi
+
+          if ! grep -q "^PLAN-\*\.md$" .gitignore; then
+            echo "❌ PLAN-*.md not in .gitignore"
+            exit 1
+          fi
+
           echo "✅ All sensitive files properly configured in .gitignore."
