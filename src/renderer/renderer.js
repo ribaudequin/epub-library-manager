@@ -305,6 +305,10 @@ function updateUI() {
     '#settings-about-title': 'settings_about_title',
     '#settings-about-open-text': 'settings_about_open',
     '#settings-saved-note': 'settings_saved_note',
+    '#settings-data-title': 'settings_data_title',
+    '#settings-data-note': 'settings_data_note',
+    '#settings-export': 'settings_export',
+    '#settings-import': 'settings_import',
   };
   for (const [sel, key] of Object.entries(settingsText)) {
     const el = $(sel);
@@ -513,6 +517,8 @@ function openSettings() {
   if (!modal) return;
   syncThemeSelect();
   syncLanguageSelect();
+  setDataStatus('');
+  syncDataButtons();
   modal.classList.remove('hidden');
   modal.focus();
 }
@@ -525,6 +531,80 @@ function closeSettings() {
   // land at the top of the document.
   const btn = document.getElementById('settings-btn');
   if (btn) btn.focus();
+}
+
+// --- Reading data: export and import ---------------------------------------
+let dataBusy = false;
+
+function setDataStatus(text) {
+  const el = $('#settings-data-status');
+  if (el) el.textContent = text || '';
+}
+
+// Export is refused while the recovery notice is up — the state it would write
+// may be the empty fallback — and while no library root is loaded. Import stays
+// available: the file wins, and the notice already warns about the old data.
+function syncDataButtons() {
+  const exportBtn = $('#settings-export');
+  const importBtn = $('#settings-import');
+  const banner = $('#state-problem');
+  const bannerShown = !!banner && !banner.classList.contains('hidden');
+  if (exportBtn) exportBtn.disabled = dataBusy || !currentRoot || bannerShown;
+  if (importBtn) importBtn.disabled = dataBusy;
+}
+
+// One place for the busy guard and the result line; each button builds only its
+// own message. A task returns the text to show, or null when the user cancels.
+async function runTransfer(task, errorKey) {
+  if (dataBusy) return;
+  dataBusy = true;
+  syncDataButtons();
+  setDataStatus('');
+  try {
+    const message = await task();
+    if (message) setDataStatus(message);
+  } catch {
+    setDataStatus(t(errorKey));
+  } finally {
+    dataBusy = false;
+    syncDataButtons();
+  }
+}
+
+function applyMergedState(merged) {
+  if (!merged) return;
+  for (const s of currentSeries) {
+    const sState = merged[s.id];
+    if (!sState) continue;
+    if (sState.seriesState) s.seriesState = sState.seriesState;
+    if (typeof sState.favorite === 'boolean') s.favorite = sState.favorite;
+    for (const v of s.volumes) {
+      if (sState[v.id]) v.status = sState[v.id];
+    }
+    s.readCount = s.volumes.filter((v) => v.status === 'lido').length;
+  }
+  applySort();
+  applyFilter();
+  renderSeriesGrid();
+  const detail = $('#series-detail');
+  if (detail && !detail.classList.contains('hidden') && detailSeriesId) openSeries(detailSeriesId);
+  // An import changes no file under the root, so rootMtime is unchanged and
+  // scanAndRender would serve the cached copy with the old statuses. Overwrite
+  // the entry instead of deleting it: a delete forces a full scan next start.
+  if (currentRoot && window.api?.getMtime) {
+    window.api.getMtime(currentRoot).then(({ cacheKey, rootMtime }) => {
+      if (!cacheKey || !rootMtime) return;
+      try {
+        localStorage.setItem(cacheKey, JSON.stringify({
+          version: CACHE_VERSION,
+          rootPath: currentRoot,
+          rootMtime,
+          lastScan: Date.now(),
+          series: currentSeries,
+        }));
+      } catch {}
+    }).catch(() => {});
+  }
 }
 
 function t(key, vars = {}) {
@@ -1451,6 +1531,28 @@ $('#sort-select').value = currentSort;
   if (languageSelect) {
     languageSelect.addEventListener('change', () => applyLanguage(languageSelect.value));
   }
+
+  const exportBtn = document.getElementById('settings-export');
+  const importBtn = document.getElementById('settings-import');
+  // The full list, never filteredSeries: with a search typed, that one holds
+  // only the visible cards and the file would silently lose the rest.
+  if (exportBtn) exportBtn.addEventListener('click', () => runTransfer(async () => {
+    const res = await window.api.exportState(currentSeries);
+    if (!res || res.canceled) return null;
+    if (res.error) return t('settings_export_error');
+    return t('settings_export_done', { path: res.path });
+  }, 'settings_export_error'));
+
+  if (importBtn) importBtn.addEventListener('click', () => runTransfer(async () => {
+    const res = await window.api.importState(currentSeries);
+    if (!res || res.canceled) return null;
+    if (res.error) return t('settings_import_error');
+    applyMergedState(res.merged);
+    let msg = t('settings_import_done', { series: res.stats.series, volumes: res.stats.volumes });
+    if (res.stats.missing > 0) msg += ' ' + t('settings_import_partial', { missing: res.stats.missing });
+    if (res.backup) msg += ' ' + t('settings_import_backup', { name: res.backup });
+    return msg;
+  }, 'settings_import_error'));
 
   const aboutBtn = document.getElementById('btn-about');
   const aboutCloseBtn = document.getElementById('btn-about-close');

@@ -15,7 +15,7 @@
 
 A desktop application for managing your EPUB library, organized by series — with automatic metadata extraction, cover art, reading progress tracking, and intelligent search.
 
-**v2.4.0** · [Download](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.4.0) · Linux (AppImage) · Windows (Installer + Portable) · macOS (Apple silicon)
+**v2.5.0** · [Download](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.5.0) · Linux (AppImage) · Windows (Installer + Portable) · macOS (Apple silicon)
 
 ---
 
@@ -35,6 +35,7 @@ A desktop application for managing your EPUB library, organized by series — wi
 - **📊 Statistics Dashboard** — Modal with library overview: total series/volumes, read count, progress %, state breakdown chart, largest series, 30-day activity timeline (pure CSS/SVG) and a library health report
 - **♿ Accessibility First** — Focus-visible outlines, `prefers-reduced-motion`, ARIA live regions, keyboard navigation, WCAG-compliant tooltips and contrast ratios
 - **💾 Persistent State** — Reading progress and series state saved in `userData/biblioteca.json`, written atomically with one `.bak`. A damaged file is set aside, recovered from the copy and reported, never overwritten
+- **💼 Export & Import** — Take your reading data to another machine: a JSON file with the read status, the series state and the favourites, importable into any library with the same folder names. The import merges and never erases what the file does not name
 - **🔄 Automatic Backup** — Cover images cached and backed up automatically
 
 ---
@@ -61,14 +62,14 @@ Click a screenshot for the full-resolution version.
 
 #### Linux (AppImage)
 
-Download `EPUBShelf-2.4.0.AppImage` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.4.0), then:
+Download `EPUBShelf-2.5.0.AppImage` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.5.0), then:
 
 ```bash
 chmod +x EPUBShelf-2.4.0.AppImage
 ./EPUBShelf-2.4.0.AppImage
 ```
 
-A Debian package is published alongside it: `epub-shelf_2.4.0_amd64.deb`.
+A Debian package is published alongside it: `epub-shelf_2.5.0_amd64.deb`.
 
 #### Linux (Flatpak — build from source)
 
@@ -88,16 +89,16 @@ See [`docs/deployment/FLATHUB-INSTALL.md`](docs/deployment/FLATHUB-INSTALL.md) f
 #### Windows
 
 **Option A: Installer (recommended)**
-Download `EPUBShelf-Setup-2.4.0.exe` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.4.0), double-click to install.
+Download `EPUBShelf-Setup-2.5.0.exe` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.5.0), double-click to install.
 
 > **Windows SmartScreen note**: Since this app is unsigned, Windows may show a warning. Click **"More info"** → **"Run anyway"** to proceed. This is normal for unsigned open-source apps.
 
 **Option B: Portable (no installation, no SmartScreen warning)**
-Download `EPUBShelf-2.4.0.exe`, double-click to run directly. No installation required.
+Download `EPUBShelf-2.5.0.exe`, double-click to run directly. No installation required.
 
 #### macOS
 
-Download `EPUBShelf-2.4.0-arm64.dmg` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.4.0), open it and drag the app to Applications.
+Download `EPUBShelf-2.5.0-arm64.dmg` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.5.0), open it and drag the app to Applications.
 
 The published build is **Apple silicon (arm64)**. There is no Intel `.dmg`.
 
@@ -109,7 +110,7 @@ The published build is **Apple silicon (arm64)**. There is no Intel `.dmg`.
 npm run dist
 ```
 
-The built AppImage appears in `dist/EPUBShelf-2.4.0.AppImage`.
+The built AppImage appears in `dist/EPUBShelf-2.5.0.AppImage`.
 
 ### Build for Windows
 
@@ -124,6 +125,16 @@ npm run dist:win:portable     # Portable .exe (no SmartScreen)
 npm run dist:all              # AppImage + NSIS + portable
 npm run dist:flatpak          # Flatpak dir build
 ```
+
+### What's new in v2.5.0
+
+- **💼 Your reading data leaves the machine with you** — Settings has a new **Data** section with **Export reading data** and **Import reading data**. The export is a JSON file of what you actually changed: read status per volume, series state and favourites. Nothing else, and no EPUB files.
+- **🧭 It works on another computer** — The file is keyed by the series folder name and the volume file name, not by the internal ids, because those are hashes of the absolute path. `/home/marcelo/Livros` and `/home/ana/Livros` import into each other.
+- **🔀 Import merges, never replaces** — What the file names is written; everything else in the library is left alone. A series the file mentions but the folder does not have is counted and reported, never created as a card with no path. The previous `biblioteca.json` is copied to `biblioteca.before-import-<date>.json` first, and the newest five of those are kept.
+- **✅ The result is visible at once** — The grid and the open detail view change without a rescan, the scan cache is updated with the new statuses, and the panel reports the counts: what was written, what was not found here, and where the backup went.
+- **🛡️ No silent writes** — Export refuses while the recovery notice is up or before a library folder is chosen; both buttons refuse while the reading state is locked, and a file that is not an EPUBShelf export changes nothing.
+- **🐛 Fixed** — Messages no longer depend on plural agreement (`Séries: 1. Volumes: 1.`); the buttons keep a readable colour in the light theme, where a global rule paints every button white.
+- **🔧 Internal** — Version 2.5.0; 125 translation keys in each of the four locales; `npm run check:ci` covers lint, syntax, modules, excerpt, state, integrity, search, transfer and i18n, and the `quality` job runs the same list.
 
 ### What's new in v2.4.0
 

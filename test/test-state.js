@@ -12,7 +12,7 @@ const fs = require('fs');
 const fsp = require('fs/promises');
 const os = require('os');
 const path = require('path');
-const { loadState, saveState, unlockSaves, statePaths } = require('../src/state');
+const { loadState, saveState, unlockSaves, isLocked, statePaths } = require('../src/state');
 
 console.log('State checks...');
 
@@ -103,6 +103,19 @@ async function check(name, fn) {
     unlockSaves(dir);
     await saveState(dir, SAMPLE);
     assert.deepStrictEqual(JSON.parse(await fsp.readFile(main, 'utf8')), SAMPLE);
+  });
+
+  await check('isLocked reports the lock and unlockSaves clears it', async (dir) => {
+    assert.strictEqual(isLocked(dir), false, 'a fresh directory is not locked');
+
+    const { main } = statePaths(dir);
+    await fsp.writeFile(main, '{"series":', 'utf8');
+    const result = await loadState(dir);
+    assert.strictEqual(result.problem, 'corrupt');
+    assert.strictEqual(isLocked(dir), true, 'a state that could not be recovered is locked');
+
+    unlockSaves(dir);
+    assert.strictEqual(isLocked(dir), false);
   });
 
   await check('a first launch returns an empty state and writes nothing', async (dir) => {

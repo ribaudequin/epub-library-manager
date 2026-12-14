@@ -13,6 +13,8 @@ contextBridge.exposeInMainWorld('api', {
   setFavorite: (seriesId, favorite) =>
     ipcRenderer.invoke('library:set-favorite', { seriesId, favorite }),
   getRoot: () => ipcRenderer.invoke('library:get-root'),
+  exportState: (series) => ipcRenderer.invoke('state:export', { series }),
+  importState: (series) => ipcRenderer.invoke('state:import', { series }),
   getExcerpt: (filePath) => ipcRenderer.invoke('library:excerpt', filePath),
   readCover: (coverPath) => ipcRenderer.invoke('cover:read', coverPath),
   watchLibrary: (rootPath) => ipcRenderer.invoke('library:watch', rootPath),

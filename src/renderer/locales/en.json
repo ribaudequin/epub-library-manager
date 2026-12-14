@@ -113,5 +113,15 @@
   "settings_language_auto": "Automatic (system)",
   "settings_about_title": "About",
   "settings_about_open": "About EPUBShelf",
-  "settings_saved_note": "Changes are saved automatically."
+  "settings_saved_note": "Changes are saved automatically.",
+  "settings_data_title": "Data",
+  "settings_data_note": "Covers read status, series state and favourites. It does not include the EPUB files.",
+  "settings_export": "Export reading data",
+  "settings_import": "Import reading data",
+  "settings_export_done": "Saved to {path}",
+  "settings_export_error": "The file could not be written.",
+  "settings_import_done": "Import finished. Series: {series}. Volumes: {volumes}.",
+  "settings_import_partial": "Not found in this library: {missing}.",
+  "settings_import_error": "The import failed. The file is not valid, or the data could not be read.",
+  "settings_import_backup": "The previous data was saved as {name}."
 }
