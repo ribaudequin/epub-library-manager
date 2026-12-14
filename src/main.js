@@ -4,7 +4,14 @@ const fsp = require('fs/promises');
 const fs = require('fs');
 const crypto = require('crypto');
 const { scanLibrary, getMimeType, extractExcerpt } = require('./library');
-const { loadState: loadStateFrom, saveState: saveStateTo, unlockSaves } = require('./state');
+const { loadState: loadStateFrom, saveState: saveStateTo, unlockSaves, isLocked, statePaths } = require('./state');
+const {
+  buildExportView,
+  parseImport,
+  mergeState,
+  pruneImportBackups,
+  importBackupName,
+} = require('./transfer');
 
 let mainWindow = null;
 let fileWatcher = null;
@@ -195,6 +202,71 @@ ipcMain.handle('library:get-root', async () => {
   // session and every status change fails.
   unlockSaves(app.getPath('userData'));
   return response;
+});
+
+// Export and import of the reading data. `series` is the renderer's list: it is
+// in memory and current, and a rescan for it would cost seconds. Both gate on
+// isLocked, not on the banner's stateNotice: that message is rewritten by every
+// load, so an export could read the empty state of an unreadable file and report
+// a valid empty file as success.
+ipcMain.handle('state:export', async (_event, { series }) => {
+  if (isLocked(app.getPath('userData'))) return { error: 'locked' };
+
+  const state = await loadState();
+  const stamp = new Date().toISOString().slice(0, 10);
+  const result = await dialog.showSaveDialog(mainWindow, {
+    defaultPath: path.join(app.getPath('documents'), `epubshelf-state-${stamp}.json`),
+    filters: [{ name: 'JSON', extensions: ['json'] }],
+  });
+  if (result.canceled || !result.filePath) return { canceled: true };
+
+  const payload = buildExportView(series || [], state, { appVersion: APP_VERSION });
+  try {
+    await fsp.writeFile(result.filePath, JSON.stringify(payload, null, 2), 'utf8');
+  } catch {
+    return { error: 'write-failed' };
+  }
+  return { path: result.filePath };
+});
+
+ipcMain.handle('state:import', async (_event, { series }) => {
+  const userData = app.getPath('userData');
+  if (isLocked(userData)) return { error: 'locked' };
+
+  const result = await dialog.showOpenDialog(mainWindow, {
+    properties: ['openFile'],
+    filters: [{ name: 'JSON', extensions: ['json'] }],
+  });
+  if (result.canceled || result.filePaths.length === 0) return { canceled: true };
+
+  const parsed = await fsp
+    .readFile(result.filePaths[0], 'utf8')
+    .then(parseImport)
+    .catch(() => ({ error: 'read-failed' }));
+  if (parsed.error) return { error: parsed.error };
+
+  const state = await loadState();
+  const { state: next, stats, merged } = mergeState(state, parsed.payload, series || []);
+
+  // One copy before the only operation that can change hundreds of entries at
+  // once. The .bak is one generation deep and would be overwritten too. On a
+  // fresh profile there is nothing to copy, and the panel must not claim a
+  // backup that was never written.
+  const backupName = importBackupName();
+  let backupWritten = false;
+  try {
+    await fsp.copyFile(statePaths(userData).main, path.join(userData, backupName));
+    backupWritten = true;
+  } catch {}
+  await pruneImportBackups(userData, 5);
+
+  try {
+    await saveState(next);
+  } catch (error) {
+    // saveState throws when the folder locked between the check above and here.
+    return { error: error?.code === 'STATE_LOCKED' ? 'locked' : 'write-failed' };
+  }
+  return { stats, merged, backup: backupWritten ? backupName : null };
 });
 
 ipcMain.handle('library:excerpt', async (_event, filePath) => {

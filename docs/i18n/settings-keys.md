@@ -61,12 +61,35 @@ They belonged to the header theme button, which the settings select replaced in 
 |---|---|---|
 | `about_title` | PT and EN both read `About / Sobre` — a leftover from the bilingual era | PT `Sobre`, EN `About` (JA and FR are correct) |
 
+## v2.5.0 — Data section (10 keys, 125 each)
+
+Added by the export/import feature. Same rules as above: keep `EPUBShelf` unchanged, straight
+apostrophes in French, and the listed `{placeholders}` exactly as written.
+
+| Key | Portuguese | English | Japanese | French |
+|---|---|---|---|---|
+| `settings_data_title` | Dados | Data | データ | Données |
+| `settings_data_note` | Inclui o estado de leitura, o estado das séries e os favoritos. Não inclui os ficheiros EPUB. | Covers read status, series state and favourites. It does not include the EPUB files. | 読書状態・シリーズの状態・お気に入りを保存します。EPUB ファイルは含みません。 | Contient les états de lecture, l'état des séries et les favoris. Les fichiers EPUB ne sont pas inclus. |
+| `settings_export` | Exportar dados de leitura | Export reading data | 読書データをエクスポート | Exporter les données de lecture |
+| `settings_import` | Importar dados de leitura | Import reading data | 読書データをインポート | Importer les données de lecture |
+| `settings_export_done` | Guardado em {path} | Saved to {path} | {path} に保存しました | Enregistré dans {path} |
+| `settings_export_error` | Não foi possível escrever o ficheiro. | The file could not be written. | ファイルを書き込めませんでした。 | Le fichier n'a pas pu être écrit. |
+| `settings_import_done` | Importação concluída. Séries: {series}. Volumes: {volumes}. | Import finished. Series: {series}. Volumes: {volumes}. | インポートが完了しました。シリーズ: {series}、巻: {volumes}。 | Importation terminée. Séries : {series}. Volumes : {volumes}. |
+| `settings_import_partial` | Não encontradas nesta biblioteca: {missing}. | Not found in this library: {missing}. | このライブラリに見つかりません: {missing}。 | Introuvables dans cette bibliothèque : {missing}. |
+| `settings_import_error` | A importação falhou. O ficheiro não é válido ou os dados não puderam ser lidos. | The import failed. The file is not valid, or the data could not be read. | インポートに失敗しました。ファイルが無効か、データを読み込めませんでした。 | L'importation a échoué. Le fichier n'est pas valide, ou les données n'ont pas pu être lues. |
+| `settings_import_backup` | Os dados anteriores foram guardados como {name}. | The previous data was saved as {name}. | 以前のデータは {name} として保存しました。 | Les données précédentes ont été enregistrées sous {name}. |
+
+Note on the counts: `settings_import_done` and `settings_import_partial` were written as labels
+(`Séries: 1`) on purpose. A sentence would need plural forms in every locale, and this project has no
+plural support.
+
 ## Context of the screen
 
-The panel has three sections:
+The panel has four sections:
 
 1. **Appearance** — a theme select with Dark / Light.
 2. **Language** — a select with Automatic plus the four locales, and the "saved automatically" note.
-3. **About** — a row that opens the existing About modal, which shows `EPUBShelf · v2.3.0`.
+3. **Data** (v2.5.0) — the note, two buttons and the result line.
+4. **About** — a row that opens the existing About modal, which shows `EPUBShelf · v2.5.0`.
 
 The About modal keeps its own strings. This sheet covers only the settings panel.

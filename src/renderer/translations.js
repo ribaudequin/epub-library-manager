@@ -137,6 +137,17 @@ const TRANSLATIONS = {
     settings_about_title: 'Sobre',
     settings_about_open: 'Sobre o EPUBShelf',
     settings_saved_note: 'As alterações são guardadas automaticamente.',
+    // Export / import of the reading data (v2.5.0)
+    settings_data_title: 'Dados',
+    settings_data_note: 'Inclui o estado de leitura, o estado das séries e os favoritos. Não inclui os ficheiros EPUB.',
+    settings_export: 'Exportar dados de leitura',
+    settings_import: 'Importar dados de leitura',
+    settings_export_done: 'Guardado em {path}',
+    settings_export_error: 'Não foi possível escrever o ficheiro.',
+    settings_import_done: 'Importação concluída. Séries: {series}. Volumes: {volumes}.',
+    settings_import_partial: 'Não encontradas nesta biblioteca: {missing}.',
+    settings_import_error: 'A importação falhou. O ficheiro não é válido ou os dados não puderam ser lidos.',
+    settings_import_backup: 'Os dados anteriores foram guardados como {name}.',
   },
   en: {
     app_title: "EPUBShelf",
@@ -256,6 +267,17 @@ const TRANSLATIONS = {
     settings_about_title: 'About',
     settings_about_open: 'About EPUBShelf',
     settings_saved_note: 'Changes are saved automatically.',
+    // Export / import of the reading data (v2.5.0)
+    settings_data_title: 'Data',
+    settings_data_note: 'Covers read status, series state and favourites. It does not include the EPUB files.',
+    settings_export: 'Export reading data',
+    settings_import: 'Import reading data',
+    settings_export_done: 'Saved to {path}',
+    settings_export_error: 'The file could not be written.',
+    settings_import_done: 'Import finished. Series: {series}. Volumes: {volumes}.',
+    settings_import_partial: 'Not found in this library: {missing}.',
+    settings_import_error: 'The import failed. The file is not valid, or the data could not be read.',
+    settings_import_backup: 'The previous data was saved as {name}.',
   },
   ja: {
     app_title: "EPUBShelf",
@@ -373,7 +395,18 @@ const TRANSLATIONS = {
     settings_language_auto: "自動（システム）",
     settings_about_title: "このアプリについて",
     settings_about_open: "EPUBShelf について",
-    settings_saved_note: "変更は自動的に保存されます。"
+    settings_saved_note: "変更は自動的に保存されます。",
+    // Export / import of the reading data (v2.5.0)
+    settings_data_title: "データ",
+    settings_data_note: "読書状態・シリーズの状態・お気に入りを保存します。EPUB ファイルは含みません。",
+    settings_export: "読書データをエクスポート",
+    settings_import: "読書データをインポート",
+    settings_export_done: "{path} に保存しました",
+    settings_export_error: "ファイルを書き込めませんでした。",
+    settings_import_done: "インポートが完了しました。シリーズ: {series}、巻: {volumes}。",
+    settings_import_partial: "このライブラリに見つかりません: {missing}。",
+    settings_import_error: "インポートに失敗しました。ファイルが無効か、データを読み込めませんでした。",
+    settings_import_backup: "以前のデータは {name} として保存しました。"
   },
   fr: {
     app_title: "EPUBShelf",
@@ -492,7 +525,18 @@ const TRANSLATIONS = {
     settings_language_auto: "Automatique (système)",
     settings_about_title: "À propos",
     settings_about_open: "À propos d'EPUBShelf",
-    settings_saved_note: "Les modifications sont enregistrées automatiquement."
+    settings_saved_note: "Les modifications sont enregistrées automatiquement.",
+    // Export / import of the reading data (v2.5.0)
+    settings_data_title: "Données",
+    settings_data_note: "Contient les états de lecture, l'état des séries et les favoris. Les fichiers EPUB ne sont pas inclus.",
+    settings_export: "Exporter les données de lecture",
+    settings_import: "Importer les données de lecture",
+    settings_export_done: "Enregistré dans {path}",
+    settings_export_error: "Le fichier n'a pas pu être écrit.",
+    settings_import_done: "Importation terminée. Séries : {series}. Volumes : {volumes}.",
+    settings_import_partial: "Introuvables dans cette bibliothèque : {missing}.",
+    settings_import_error: "L'importation a échoué. Le fichier n'est pas valide, ou les données n'ont pas pu être lues.",
+    settings_import_backup: "Les données précédentes ont été enregistrées sous {name}."
   }
 };
 

@@ -161,4 +161,10 @@ function unlockSaves(dir) {
   lockedDirs.delete(dir);
 }
 
-module.exports = { loadState, saveState, unlockSaves, emptyState, statePaths };
+// The banner's message is not the lock: it is rewritten by every load. Export
+// and import ask this instead, so an unreadable state is never written out.
+function isLocked(dir) {
+  return lockedDirs.has(dir);
+}
+
+module.exports = { loadState, saveState, unlockSaves, isLocked, emptyState, statePaths };
