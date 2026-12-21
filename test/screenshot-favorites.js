@@ -4,7 +4,8 @@
  * `text-overflow: ellipsis`, so a star appended to the name is the first thing a
  * long title clips away. The star now lives on the cover, as a sibling of
  * .series-info, and this script proves it: it favorites three series (the
- * longest title included), then checks the grid DOM and captures both themes.
+ * longest title included), then checks the grid DOM and captures every theme
+ * from src/renderer/themes.js.
  *
  * Everything is written to /tmp/opencode — the repo is never touched.
  */
@@ -19,6 +20,8 @@ const MAIN_JS = path.join(__dirname, '..', 'src', 'main.js');
 const TEST_LIBRARY = path.join(__dirname, 'test-library');
 const OUT_DIR = '/tmp/opencode';
 const FAVORITES = 3;
+// One shared list: every id in src/renderer/themes.js, no copy drift.
+const THEME_IDS = require('../src/renderer/themes').THEMES.map((t) => t.id);
 
 async function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
@@ -149,7 +152,7 @@ async function main() {
     console.log(`  pointer-events on the stars: ${pe.join(', ') || '(none)'}`);
     check(pe.every((v) => v === 'none'), 'stars do not capture the card click');
 
-    for (const theme of ['dark', 'light']) {
+    for (const theme of THEME_IDS) {
       const current = await window.evaluate(() => document.documentElement.dataset.theme || 'dark');
       if (current !== theme) {
         // The header toggle is gone (settings modal, v2.3.0): use the same

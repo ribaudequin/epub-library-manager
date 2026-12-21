@@ -129,11 +129,17 @@ async function run() {
   }
 
   const themeOptions = await window.evaluate(() =>
-    [...document.querySelectorAll('#theme-select option')].map((o) => o.textContent)
+    [...document.querySelectorAll('#theme-select option')].map((o) => ({ value: o.value, label: o.textContent }))
   );
-  console.log(`Theme options: ${themeOptions.join(', ')}`);
-  if (!themeOptions.includes('ダーク') || !themeOptions.includes('ライト')) {
-    throw new Error(`Expected Japanese theme options, got "${themeOptions.join(', ')}"`);
+  console.log(`Theme options: ${themeOptions.map((o) => o.label).join(', ')}`);
+  const expectedThemes = [
+    ['dark', 'ダーク'], ['forest', '新たな人生'], ['steel', 'デジタルブレード'],
+    ['iron', '鉄の狩人'], ['light', 'ライト'], ['frontline', '最前線の八六'],
+    ['jade', '薬師の日記'], ['snow', '雪の天使'],
+  ];
+  const gotThemes = themeOptions.map((o) => [o.value, o.label]);
+  if (JSON.stringify(gotThemes) !== JSON.stringify(expectedThemes)) {
+    throw new Error(`Expected Japanese theme options ${JSON.stringify(expectedThemes)}, got ${JSON.stringify(gotThemes)}`);
   }
 
   const statsBtnAria = await window.getAttribute('#btn-stats', 'aria-label');

@@ -13,6 +13,8 @@ const { execSync } = require('child_process');
 const MAIN_JS = path.join(__dirname, '..', 'src', 'main.js');
 const TEST_LIBRARY = path.join(__dirname, 'test-library');
 const OUT_DIR = '/tmp/opencode';
+// One shared list: every id in src/renderer/themes.js, no copy drift.
+const THEME_IDS = require('../src/renderer/themes').THEMES.map((t) => t.id);
 
 // Cycle the states so the badges are all visible at once. The order puts the
 // two the user reads as similar — ongoing and completed — next to each other.
@@ -97,7 +99,7 @@ async function main() {
     await window.waitForSelector('#series-grid .series-card');
     await sleep(2500);
 
-    for (const theme of ['dark', 'light']) {
+    for (const theme of THEME_IDS) {
       const current = await window.evaluate(() => document.documentElement.dataset.theme || 'dark');
       if (current !== theme) {
         // The header toggle is gone (settings select, v2.3.0).

@@ -15,11 +15,12 @@
   --bg-card: #204A51;
   --bg-card-hover: #245259;
   --text: #F2F5EE;
-  --text-dim: #A8B8B2;
+  --text-dim: #B8C8C2;
   /* Not the declared Teal. Teal measures 2.08:1 on Deep and BRAND.md forbids the
-     pair, so the dark accent is the same hue 188 family lifted until it clears
-     AA at 7.16:1. Teal itself stays the light-theme accent. */
-  --accent: #6FBFC7;
+     pair, so the dark accent is the same hue family lifted until it clears AA
+     on the card and its hover state (8.80:1 on Deep, 5.05:1 on the hover card).
+     Teal itself stays the light-theme accent. */
+  --accent: #86D2DA;
   /* Series states carry meaning, not brand, so they stay as they are. */
   --green: #9ece6a;
   --yellow: #e0af68;
@@ -29,27 +30,28 @@
      which sits in the same green-cyan quarter of the wheel as --green, and a
      completed badge then reads as an ongoing one at badge size. Blue was what
      separated them before the Bandua palette landed. */
-  --completed: #7aa2f7;
+  --completed: #A0C2FF;
   /* Favorite marker. Gold because the star encodes a user decision, not a series
      state, so it must not borrow --yellow (that token means "ongoing") nor the
-     brand accent. One value for both themes: the star always sits on a dark
-     scrim over the cover art, so its contrast does not depend on the theme. */
+     brand accent. One value for every theme: the star always sits on its dark
+     scrim over the cover art, and check-contrast.js measures it against it. */
   --fav: #f5c542;
+  /* Gold for the favourite BUTTON (text, icon, border) on a card. Dark themes
+     reuse --fav; light themes darken it so the label clears AA on white. The
+     star over the cover keeps --fav, which is checked against its scrim. */
+  --fav-button: var(--fav);
   --border: rgba(242,245,238,0.10);
   --shadow: rgba(0,0,0,0.35);
-  /* Label colour for text sitting ON a saturated fill (a state button, the
-     accent button). Deep itself is not dark enough for this: it measures only
-     3.33:1 on the cancelled red, where the old #14141f reached 4.03:1. Taking
-     Deep down to near-black at the same hue 188 restores it to 4.34:1. There is
-     no single value that clears AA on every fill — white fails the greens at
-     1.8-3.6:1 while near-black fails the reds — so the inverted token below
-     takes the fills that need it. */
+  /* Label colours for text sitting ON a saturated fill (status/state buttons).
+     No single value clears 4.5:1 on every fill: white fails the brighter greens
+     and ambers, near-black fails the darker reds and blues. --on-fill (near-
+     black, Deep-hued) labels the bright fills; --on-fill-invert (white) labels
+     the dark ones; check-contrast.js enforces the pairing per mode. */
   --on-fill: #030D0F;
   --on-fill-invert: #ffffff;
-  /* Border of the state-recovery notice. Amber in the dark theme, where the
-     warning --yellow clears 7.5:1 on Deep. The light-theme amber sat at 2.76:1
-     against Mist — under the 3:1 that a component boundary needs — so the light
-     theme takes a darker amber instead. */
+  /* Border of the state-recovery notice. Dark themes reuse the warning
+     --yellow; light themes set their own darker amber so the 1px boundary
+     clears 3:1 on the pale background (checked by check-contrast.js). */
   --notice-border: var(--yellow);
   /* Neutral cover tint for a cover with no dominant colour. The renderer
      overrides --card-tint per card with the colour it samples from the image,
@@ -63,24 +65,25 @@
   --state-border: rgba(255,255,255,0.10);
   --row-border: rgba(255,255,255,0.05);
   --status-border: rgba(255,255,255,0.08);
-  /* Cover placeholder: one step below --bg-card. */
-  --trough: #245259;
+  /* Cover placeholder. Must stay at least 1.5:1 against --bg-card
+     (check-contrast.js). */
+  --trough: #356872;
   /* Loading and series progress tracks. */
   --track: rgba(242,245,238,0.08);
   /* Accent-derived hairlines (toggle-all button, excerpt box). */
-  --accent-border: rgba(111,191,199,0.3);
-  --accent-border-soft: rgba(111,191,199,0.15);
+  --accent-border: rgba(134,210,218,0.30);
+  --accent-border-soft: rgba(134,210,218,0.15);
   --modal-shadow: 0 24px 64px var(--shadow);
   /* Active state buttons (ongoing / cancelled / hiatus fills). */
   --status-on: #28a745;
-  --status-off: #dc3545;
+  --status-off: #F07884;
   --status-pending: #fd7e14;
   /* State badge text, tint and border per state. The text colour is its own
-     token so a light theme can darken it without touching the fill. */
-  --state-text-ongoing: #9ece6a;
-  --state-text-completed: #7aa2f7;
-  --state-text-cancelled: #f7768e;
-  --state-text-hiatus: #e0af68;
+     token so it can clear AA on the tinted badge without touching the fill. */
+  --state-text-ongoing: #B2DC84;
+  --state-text-completed: #AECDFF;
+  --state-text-cancelled: #FFACBA;
+  --state-text-hiatus: #ECC48A;
   --badge-ongoing-tint: rgba(40,167,69,0.2);
   --badge-ongoing-border: rgba(40,167,69,0.3);
   --badge-completed-tint: rgba(122,162,247,0.15);
@@ -110,7 +113,7 @@
   /* Teal is safe here and only here: 6.61:1 on Mist. */
   --accent: #1F5F66;
   --green: #3d9a42;
-  --yellow: #c08a30;
+  --yellow: #B57E26;
   --red: #d43d50;
   /* Blue here too, darkened for AA on the 15% tint. Same reasoning as the
      dark theme's token: Teal would collide with the ongoing green. */
@@ -124,14 +127,14 @@
   --state-border: rgba(15,42,46,0.12);
   --row-border: rgba(15,42,46,0.12);
   --status-border: rgba(15,42,46,0.12);
-  --trough: #E1E6DC;
+  --trough: #C9CFC0;
   --track: #E1E6DC;
-  --accent-border: rgba(111,191,199,0.3);
-  --accent-border-soft: rgba(111,191,199,0.15);
+  --accent-border: rgba(31,95,102,0.30);
+  --accent-border-soft: rgba(31,95,102,0.15);
   --modal-shadow: 0 24px 64px rgba(0,0,0,0.15);
-  --status-on: #28a745;
+  --status-on: #24913C;
   --status-off: #dc3545;
-  --status-pending: #fd7e14;
+  --status-pending: #C46A12;
   --state-text-ongoing: #2a7a30;
   --state-text-completed: #2b5398;
   --state-text-cancelled: #b02030;
@@ -144,6 +147,279 @@
   --badge-cancelled-border: rgba(212,61,80,0.35);
   --badge-hiatus-tint: rgba(192,138,48,0.15);
   --badge-hiatus-border: rgba(192,138,48,0.35);
+  --fav-button: #7A5B00;
+}
+
+/* forest — forest green, brown, gold. Dark theme. */
+:root[data-theme="forest"] {
+  --bg: #0F1E16;
+  --bg-card: #1D3A2B;
+  --bg-card-hover: #264839;
+  --text: #F3EFE2;
+  --text-dim: #A9BDA9;
+  --accent: #D0BC62;
+  --green: #9CCB78;
+  --yellow: #E39A52;
+  --red: #EF8C86;
+  --completed: #8FB6F0;
+  --border: rgba(243,239,226,0.10);
+  --shadow: rgba(0,0,0,0.35);
+  --on-fill: #06110B;
+  --on-fill-invert: #ffffff;
+  --notice-border: var(--yellow);
+  --tint-fallback: 29, 58, 43;
+  --header-border: rgba(243,239,226,0.06);
+  --input-border: rgba(243,239,226,0.10);
+  --state-border: rgba(243,239,226,0.10);
+  --row-border: rgba(243,239,226,0.05);
+  --status-border: rgba(243,239,226,0.08);
+  --trough: #316048;
+  --track: rgba(243,239,226,0.08);
+  --accent-border: rgba(208,188,98,0.30);
+  --accent-border-soft: rgba(208,188,98,0.15);
+  --modal-shadow: 0 24px 64px var(--shadow);
+  --status-on: #4CA35F;
+  --status-off: #E0686C;
+  --status-pending: #D98E3A;
+  --state-text-ongoing: #A8D488;
+  --state-text-completed: #9BBEF5;
+  --state-text-cancelled: #F8A8A0;
+  --state-text-hiatus: #E8B76A;
+  --badge-ongoing-tint: rgba(76,163,95,0.2);
+  --badge-ongoing-border: rgba(76,163,95,0.3);
+  --badge-completed-tint: rgba(143,182,240,0.15);
+  --badge-completed-border: rgba(143,182,240,0.3);
+  --badge-cancelled-tint: rgba(239,140,134,0.2);
+  --badge-cancelled-border: rgba(239,140,134,0.3);
+  --badge-hiatus-tint: rgba(227,154,82,0.2);
+  --badge-hiatus-border: rgba(227,154,82,0.3);
+  --fav-button: var(--fav);
+}
+
+/* steel — steel blue, cyan, white. Dark theme. */
+:root[data-theme="steel"] {
+  --bg: #0F1A24;
+  --bg-card: #1C2E3D;
+  --bg-card-hover: #24394B;
+  --text: #F0F4F7;
+  --text-dim: #A6B7C6;
+  --accent: #5CC8E8;
+  --green: #86CFA0;
+  --yellow: #E3C17A;
+  --red: #F08A96;
+  --completed: #8CA8F2;
+  --border: rgba(240,244,247,0.10);
+  --shadow: rgba(0,0,0,0.35);
+  --on-fill: #061018;
+  --on-fill-invert: #ffffff;
+  --notice-border: var(--yellow);
+  --tint-fallback: 28, 46, 61;
+  --header-border: rgba(240,244,247,0.06);
+  --input-border: rgba(240,244,247,0.10);
+  --state-border: rgba(240,244,247,0.10);
+  --row-border: rgba(240,244,247,0.05);
+  --status-border: rgba(240,244,247,0.08);
+  --trough: #364F68;
+  --track: rgba(240,244,247,0.08);
+  --accent-border: rgba(92,200,232,0.30);
+  --accent-border-soft: rgba(92,200,232,0.15);
+  --modal-shadow: 0 24px 64px var(--shadow);
+  --status-on: #3E9E68;
+  --status-off: #D9667A;
+  --status-pending: #D9A14A;
+  --state-text-ongoing: #9FD8B6;
+  --state-text-completed: #A3B8F7;
+  --state-text-cancelled: #F49BA5;
+  --state-text-hiatus: #E9CC8C;
+  --badge-ongoing-tint: rgba(62,158,104,0.2);
+  --badge-ongoing-border: rgba(62,158,104,0.3);
+  --badge-completed-tint: rgba(140,168,242,0.15);
+  --badge-completed-border: rgba(140,168,242,0.3);
+  --badge-cancelled-tint: rgba(240,138,150,0.2);
+  --badge-cancelled-border: rgba(240,138,150,0.3);
+  --badge-hiatus-tint: rgba(227,193,122,0.2);
+  --badge-hiatus-border: rgba(227,193,122,0.3);
+  --fav-button: var(--fav);
+}
+
+/* frontline — light grey, red, black. Light theme. */
+:root[data-theme="frontline"] {
+  --bg: #E8EAEC;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #DFE3E7;
+  --text: #111417;
+  --text-dim: #4C5560;
+  --accent: #A83E1A;
+  --green: #3B914E;
+  --yellow: #A67C28;
+  --red: #9E1F4E;
+  --completed: #244E8C;
+  --border: rgba(17,20,23,0.12);
+  --shadow: rgba(17,20,23,0.10);
+  --on-fill: #14171A;
+  --on-fill-invert: #ffffff;
+  --notice-border: #7A4A00;
+  --tint-fallback: 100, 106, 112;
+  --header-border: rgba(17,20,23,0.12);
+  --input-border: rgba(0,0,0,0.12);
+  --state-border: rgba(17,20,23,0.14);
+  --row-border: rgba(17,20,23,0.12);
+  --status-border: rgba(17,20,23,0.12);
+  --trough: #C6CCD2;
+  --track: #D3D8DD;
+  --accent-border: rgba(168,62,26,0.30);
+  --accent-border-soft: rgba(168,62,26,0.15);
+  --modal-shadow: 0 24px 64px rgba(0,0,0,0.15);
+  --status-on: #3B914E;
+  --status-off: #B0303A;
+  --status-pending: #C46A12;
+  --state-text-ongoing: #1F6B33;
+  --state-text-completed: #1E3F73;
+  --state-text-cancelled: #8E1B33;
+  --state-text-hiatus: #6E520F;
+  --badge-ongoing-tint: rgba(59,145,78,0.15);
+  --badge-ongoing-border: rgba(59,145,78,0.35);
+  --badge-completed-tint: rgba(36,78,140,0.15);
+  --badge-completed-border: rgba(36,78,140,0.35);
+  --badge-cancelled-tint: rgba(158,31,78,0.15);
+  --badge-cancelled-border: rgba(158,31,78,0.35);
+  --badge-hiatus-tint: rgba(166,124,40,0.15);
+  --badge-hiatus-border: rgba(166,124,40,0.35);
+  --fav-button: #7A5B00;
+}
+
+/* jade — cream, jade green, wine. Light theme. */
+:root[data-theme="jade"] {
+  --bg: #F4F0E3;
+  --bg-card: #FFFDF7;
+  --bg-card-hover: #EBE6D5;
+  --text: #1E241E;
+  --text-dim: #5C6559;
+  --accent: #1C6E6A;
+  --green: #4D8F3E;
+  --yellow: #B08027;
+  --red: #9E2B47;
+  --completed: #2B4E86;
+  --border: rgba(31,36,31,0.12);
+  --shadow: rgba(31,36,31,0.10);
+  --on-fill: #10160F;
+  --on-fill-invert: #ffffff;
+  --notice-border: #7A5200;
+  --tint-fallback: 92, 101, 89;
+  --header-border: rgba(31,36,31,0.12);
+  --input-border: rgba(0,0,0,0.12);
+  --state-border: rgba(31,36,31,0.14);
+  --row-border: rgba(31,36,31,0.12);
+  --status-border: rgba(31,36,31,0.12);
+  --trough: #D2CBB2;
+  --track: #E4DECC;
+  --accent-border: rgba(28,110,106,0.30);
+  --accent-border-soft: rgba(28,110,106,0.15);
+  --modal-shadow: 0 24px 64px rgba(0,0,0,0.15);
+  --status-on: #50964A;
+  --status-off: #9E3040;
+  --status-pending: #C46A12;
+  --state-text-ongoing: #2F6B36;
+  --state-text-completed: #274A7E;
+  --state-text-cancelled: #7E1F34;
+  --state-text-hiatus: #77560F;
+  --badge-ongoing-tint: rgba(77,143,62,0.15);
+  --badge-ongoing-border: rgba(77,143,62,0.35);
+  --badge-completed-tint: rgba(43,78,134,0.15);
+  --badge-completed-border: rgba(43,78,134,0.35);
+  --badge-cancelled-tint: rgba(158,43,71,0.15);
+  --badge-cancelled-border: rgba(158,43,71,0.35);
+  --badge-hiatus-tint: rgba(176,128,39,0.15);
+  --badge-hiatus-border: rgba(176,128,39,0.35);
+  --fav-button: #7A5B00;
+}
+
+/* iron — charcoal grey, ember orange, steel. Dark theme. */
+:root[data-theme="iron"] {
+  --bg: #1E1F22;
+  --bg-card: #2C2E33;
+  --bg-card-hover: #373A40;
+  --text: #F4F2ED;
+  --text-dim: #B8B6AF;
+  --accent: #F29A52;
+  --green: #9BC97A;
+  --yellow: #E3C669;
+  --red: #F07A8A;
+  --completed: #A3B0EA;
+  --border: rgba(244,242,237,0.10);
+  --shadow: rgba(0,0,0,0.35);
+  --notice-border: var(--yellow);
+  --tint-fallback: 44, 46, 51;
+  --header-border: rgba(244,242,237,0.06);
+  --input-border: rgba(244,242,237,0.10);
+  --state-border: rgba(244,242,237,0.10);
+  --row-border: rgba(244,242,237,0.05);
+  --status-border: rgba(244,242,237,0.08);
+  --trough: #55585F;
+  --track: rgba(244,242,237,0.08);
+  --accent-border: rgba(242,154,82,0.30);
+  --accent-border-soft: rgba(242,154,82,0.15);
+  --modal-shadow: 0 24px 64px var(--shadow);
+  --status-on: #4CA35F;
+  --status-off: #E0686C;
+  --status-pending: #D98E3A;
+  --state-text-ongoing: #B4DB8C;
+  --state-text-completed: #B6C3F0;
+  --state-text-cancelled: #FFACAC;
+  --state-text-hiatus: #EFCB8A;
+  --badge-ongoing-tint: rgba(155,201,122,0.2);
+  --badge-ongoing-border: rgba(155,201,122,0.3);
+  --badge-completed-tint: rgba(163,176,234,0.15);
+  --badge-completed-border: rgba(163,176,234,0.3);
+  --badge-cancelled-tint: rgba(240,122,138,0.2);
+  --badge-cancelled-border: rgba(240,122,138,0.3);
+  --badge-hiatus-tint: rgba(227,198,105,0.2);
+  --badge-hiatus-border: rgba(227,198,105,0.3);
+  --fav-button: var(--fav);
+}
+
+/* snow — snow white, sky blue, frost grey. Light theme. */
+:root[data-theme="snow"] {
+  --bg: #F6F9FC;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #EAF1F7;
+  --text: #18222C;
+  --text-dim: #4F5E6B;
+  --accent: #2E6FA8;
+  --green: #3F9A4E;
+  --yellow: #A67C1E;
+  --red: #B23A4A;
+  --completed: #6A4FA3;
+  --border: rgba(24,34,44,0.12);
+  --shadow: rgba(24,34,44,0.10);
+  --notice-border: #7A5200;
+  --tint-fallback: 46, 111, 168;
+  --header-border: rgba(24,34,44,0.12);
+  --input-border: rgba(0,0,0,0.12);
+  --state-border: rgba(24,34,44,0.14);
+  --row-border: rgba(24,34,44,0.12);
+  --status-border: rgba(24,34,44,0.12);
+  --trough: #BCCDD9;
+  --track: #DCE6EE;
+  --accent-border: rgba(46,111,168,0.30);
+  --accent-border-soft: rgba(46,111,168,0.15);
+  --modal-shadow: 0 24px 64px rgba(0,0,0,0.15);
+  --status-on: var(--green);
+  --status-off: var(--red);
+  --status-pending: #C46A12;
+  --state-text-ongoing: #1E6334;
+  --state-text-completed: #4E3785;
+  --state-text-cancelled: #8E1B33;
+  --state-text-hiatus: #74560F;
+  --badge-ongoing-tint: rgba(63,154,78,0.15);
+  --badge-ongoing-border: rgba(63,154,78,0.35);
+  --badge-completed-tint: rgba(106,79,163,0.15);
+  --badge-completed-border: rgba(106,79,163,0.35);
+  --badge-cancelled-tint: rgba(178,58,74,0.15);
+  --badge-cancelled-border: rgba(178,58,74,0.35);
+  --badge-hiatus-tint: rgba(166,124,30,0.15);
+  --badge-hiatus-border: rgba(166,124,30,0.35);
+  --fav-button: #7A5B00;
 }
 
 /* Theme-independent exceptions, kept as literals on purpose: neutral scrims
@@ -407,8 +683,11 @@ header h1 {
 :root[data-mode="light"] .status-btn.active[data-status="nao_lido"] {
   color: var(--on-fill-invert);
 }
-/* In light mode every active state button carries white text. */
-:root[data-mode="light"] .state-btn.active {
+/* Completed and cancelled carry white text in light mode; ongoing and hiatus
+   keep the dark rules' --on-fill, which clears 4.5:1 on their bright fills
+   where white did not. */
+:root[data-mode="light"] .state-btn.active[data-state="completed"],
+:root[data-mode="light"] .state-btn.active[data-state="cancelled"] {
   color: var(--on-fill-invert);
 }
 :root[data-mode="light"] #btn-back {
@@ -694,7 +973,8 @@ main {
   display: grid;
   place-items: center;
   border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55);
+  /* Scrim is read by test/check-contrast.js; keep it a parsable rgba(). */
+  background: rgba(0, 0, 0, 0.65);
   color: var(--fav);
   font-size: 16px;
   line-height: 1;
@@ -939,7 +1219,7 @@ main {
 }
 .state-btn.active[data-state="cancelled"] {
   background: var(--status-off);
-  color: var(--on-fill-invert);
+  color: var(--on-fill);
   border-color: var(--status-off);
 }
 .state-btn.active[data-state="hiatus"] {
@@ -1790,7 +2070,7 @@ main {
   font-size: 16px;
   line-height: 1;
 }
-/* Favorite button uses the shared --fav on purpose: one value for every theme
-   (see the --fav token comment). color-mix tints the fill and border from it. */
-#btn-favorite { background: color-mix(in srgb, var(--fav) 8%, transparent); border: 1.5px solid color-mix(in srgb, var(--fav) 35%, transparent); color: var(--fav); font-size: 1.1rem; cursor: pointer; padding: 0.15rem 0.5rem; border-radius: 6px; font-weight: 600; letter-spacing: 0.02em; }
-#btn-favorite.active, #btn-favorite[data-active="true"] { color: var(--fav); background: color-mix(in srgb, var(--fav) 12%, transparent); border-radius: 6px; }
+/* Favourite button uses --fav-button (the card-safe gold: --fav in dark themes,
+   a darker gold in light ones). color-mix tints the fill and border from it. */
+#btn-favorite { background: color-mix(in srgb, var(--fav-button) 8%, transparent); border: 1.5px solid color-mix(in srgb, var(--fav-button) 35%, transparent); color: var(--fav-button); font-size: 1.1rem; cursor: pointer; padding: 0.15rem 0.5rem; border-radius: 6px; font-weight: 600; letter-spacing: 0.02em; }
+#btn-favorite.active, #btn-favorite[data-active="true"] { color: var(--fav-button); background: color-mix(in srgb, var(--fav-button) 12%, transparent); border-radius: 6px; }

@@ -314,8 +314,13 @@ function updateUI() {
     const el = $(sel);
     if (el) el.textContent = t(key);
   }
-  if ($('#opt-theme-dark')) $('#opt-theme-dark').textContent = t('settings_theme_dark');
-  if ($('#opt-theme-light')) $('#opt-theme-light').textContent = t('settings_theme_light');
+  const themeSelectEl = document.getElementById('theme-select');
+  if (themeSelectEl && window.Themes) {
+    for (const opt of themeSelectEl.options) {
+      const theme = window.Themes.THEMES.find((item) => item.id === opt.value);
+      if (theme) opt.textContent = t(theme.labelKey);
+    }
+  }
 
   // App title in header
   const appTitleEl = $('#app-title');
@@ -340,6 +345,26 @@ function updateI18nLabels() {
 }
 
 // === Theme Management ===
+// Options come from Themes.THEMES (single source of truth); updateUI() fills
+// their labels so a language change retranslates every option.
+function buildThemeSelect() {
+  const select = document.getElementById('theme-select');
+  if (!select) {
+    // renderer.js runs before the settings modal is parsed; build once it is.
+    document.addEventListener('DOMContentLoaded', buildThemeSelect, { once: true });
+    return;
+  }
+  if (!window.Themes) return;
+  select.innerHTML = '';
+  for (const theme of window.Themes.THEMES) {
+    const opt = document.createElement('option');
+    opt.value = theme.id;
+    opt.textContent = window.i18n ? window.i18n.t(theme.labelKey) : theme.id;
+    select.appendChild(opt);
+  }
+  syncThemeSelect();
+}
+
 function getPreferredTheme() {
   return localStorage.getItem('theme') || 'dark';
 }
@@ -1491,6 +1516,7 @@ $('#sort-select').value = currentSort;
 
 (async () => {
   const testRoot = new URLSearchParams(location.search).get('root');
+  buildThemeSelect();
   await initI18n();
   // Preenche a versão dinamicamente (About)
   try {

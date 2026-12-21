@@ -9,11 +9,13 @@
 (function (root) {
   const THEMES = [
     { id: 'dark', mode: 'dark', labelKey: 'settings_theme_dark', bg: '#0F2A2E' },
+    { id: 'forest', mode: 'dark', labelKey: 'settings_theme_forest', bg: '#0F1E16' },
+    { id: 'steel', mode: 'dark', labelKey: 'settings_theme_steel', bg: '#0F1A24' },
+    { id: 'iron', mode: 'dark', labelKey: 'settings_theme_iron', bg: '#1E1F22' },
     { id: 'light', mode: 'light', labelKey: 'settings_theme_light', bg: '#F2F5EE' },
-    { id: 'forest', mode: 'dark', labelKey: 'settings_theme_forest', bg: '#0E1D15' },
-    { id: 'steel', mode: 'dark', labelKey: 'settings_theme_steel', bg: '#0E1620' },
     { id: 'frontline', mode: 'light', labelKey: 'settings_theme_frontline', bg: '#E8EAEC' },
     { id: 'jade', mode: 'light', labelKey: 'settings_theme_jade', bg: '#F4F0E3' },
+    { id: 'snow', mode: 'light', labelKey: 'settings_theme_snow', bg: '#F6F9FC' },
   ];
 
   const DEFAULT_THEME = 'dark';

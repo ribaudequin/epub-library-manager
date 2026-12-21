@@ -83,13 +83,29 @@ Note on the counts: `settings_import_done` and `settings_import_partial` were wr
 (`Séries: 1`) on purpose. A sentence would need plural forms in every locale, and this project has no
 plural support.
 
+## v2.6.0 — Colour themes (6 keys, 131 each)
+
+Added by the theme feature. Pseudonyms only: none of these is the official title of the
+inspiration work. No placeholders. The theme select options are generated from
+`src/renderer/themes.js` in `renderer.js`; the two placeholder options in `index.html`
+(`#opt-theme-dark`, `#opt-theme-light`) were removed.
+
+| Key | Portuguese | English | Japanese | French |
+|---|---|---|---|---|
+| `settings_theme_forest` | Vida Recomeçada | New Life | 新たな人生 | Vie Nouvelle |
+| `settings_theme_steel` | Espada Digital | Digital Blade | デジタルブレード | Lame Numérique |
+| `settings_theme_iron` | Caçador de Ferro | Iron Hunt | 鉄の狩人 | Chasse de Fer |
+| `settings_theme_frontline` | Linha da Frente | Frontline Eighty | 最前線の八六 | Ligne de Front |
+| `settings_theme_jade` | Diário da Boticária | Apothecary Diaries | 薬師の日記 | Journal de l'Apothicaire |
+| `settings_theme_snow` | Anjo da Neve | Snow Angel | 雪の天使 | Ange de Neige |
+
 ## Context of the screen
 
 The panel has four sections:
 
-1. **Appearance** — a theme select with Dark / Light.
+1. **Appearance** — a theme select with eight themes: Dark, Light and the six v2.6.0 themes.
 2. **Language** — a select with Automatic plus the four locales, and the "saved automatically" note.
 3. **Data** (v2.5.0) — the note, two buttons and the result line.
-4. **About** — a row that opens the existing About modal, which shows `EPUBShelf · v2.5.0`.
+4. **About** — a row that opens the existing About modal, which shows `EPUBShelf · v2.6.0`.
 
 The About modal keeps its own strings. This sheet covers only the settings panel.

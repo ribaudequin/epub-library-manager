@@ -1,5 +1,5 @@
 /**
- * Capture the v2.0.0 volume cover preview in BOTH themes, for the design-variant
+ * Capture the v2.0.0 volume cover preview in every theme, for the design-variant
  * post images.
  *
  * The dark capture already existed; the paper-background variants
@@ -22,6 +22,8 @@ const MAIN_JS = path.join(__dirname, '..', 'src', 'main.js');
 const TEST_LIBRARY = path.join(__dirname, '..', 'test', 'test-library');
 const OUT_DIR = process.argv[2] ||
   '/home/marcelo/Hermes/Bandua Studio/mockups/epub-shelf-v2-post/raw';
+// One shared list: every id in src/renderer/themes.js, no copy drift.
+const THEME_IDS = require('../src/renderer/themes').THEMES.map((t) => t.id);
 
 const PREVIEW_SETTLE = 900;
 
@@ -87,7 +89,7 @@ async function main() {
     await window.waitForSelector('#volume-list .volume-cover');
     await sleep(2500);
 
-    for (const theme of ['dark', 'light']) {
+    for (const theme of THEME_IDS) {
       // applyTheme() is a global in renderer.js (loaded via <script src>), so it
       // is reachable from evaluate. It also persists to localStorage.
       await window.evaluate((t) => {

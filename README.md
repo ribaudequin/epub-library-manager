@@ -15,7 +15,7 @@
 
 A desktop application for managing your EPUB library, organized by series — with automatic metadata extraction, cover art, reading progress tracking, and intelligent search.
 
-**v2.5.0** · [Download](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.5.0) · Linux (AppImage) · Windows (Installer + Portable) · macOS (Apple silicon)
+**v2.6.0** · [Download](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.6.0) · Linux (AppImage) · Windows (Installer + Portable) · macOS (Apple silicon)
 
 ---
 
@@ -30,7 +30,7 @@ A desktop application for managing your EPUB library, organized by series — wi
 - **⬆️ Smart Sorting** — Sort by A→Z, Z→A, reading progress, or last-updated date (persisted in localStorage)
 - **⭐ Favorites** — Mark series as favorites from the detail view, filter the grid to just favorites, and spot them at a glance by a gold star on the cover
 - **🌍 Multi-language (i18n)** — Portuguese (PT-PT), English (EN-GB), Japanese (JA-JP), French (FR-FR) with automatic OS detection or a manual choice in Settings, self-hosted fonts (Noto Sans JP for CJK), and full RTL-ready architecture
-- **🌓 Dark & Light Themes** — Pick the theme in Settings; the choice persists and the window is born in the right colour. WCAG-accessible with colored-tint backgrounds derived from cover art
+- **🎨 Eight Colour Themes** — Bandua Dark and Light plus six extras (New Life, Digital Blade and Iron Hunt dark; Frontline Eighty, Apothecary Diaries and Snow Angel light), picked in Settings; the choice persists and the window is born in the right colour. Every palette is WCAG AA checked by `npm run test:contrast`
 - **⚙️ Settings Panel** — One place for the theme, the interface language and the About screen, with room for future options
 - **📊 Statistics Dashboard** — Modal with library overview: total series/volumes, read count, progress %, state breakdown chart, largest series, 30-day activity timeline (pure CSS/SVG) and a library health report
 - **♿ Accessibility First** — Focus-visible outlines, `prefers-reduced-motion`, ARIA live regions, keyboard navigation, WCAG-compliant tooltips and contrast ratios
@@ -62,14 +62,14 @@ Click a screenshot for the full-resolution version.
 
 #### Linux (AppImage)
 
-Download `EPUBShelf-2.5.0.AppImage` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.5.0), then:
+Download `EPUBShelf-2.6.0.AppImage` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.6.0), then:
 
 ```bash
-chmod +x EPUBShelf-2.4.0.AppImage
-./EPUBShelf-2.4.0.AppImage
+chmod +x EPUBShelf-2.6.0.AppImage
+./EPUBShelf-2.6.0.AppImage
 ```
 
-A Debian package is published alongside it: `epub-shelf_2.5.0_amd64.deb`.
+A Debian package is published alongside it: `epub-shelf_2.6.0_amd64.deb`.
 
 #### Linux (Flatpak — build from source)
 
@@ -89,16 +89,16 @@ See [`docs/deployment/FLATHUB-INSTALL.md`](docs/deployment/FLATHUB-INSTALL.md) f
 #### Windows
 
 **Option A: Installer (recommended)**
-Download `EPUBShelf-Setup-2.5.0.exe` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.5.0), double-click to install.
+Download `EPUBShelf-Setup-2.6.0.exe` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.6.0), double-click to install.
 
 > **Windows SmartScreen note**: Since this app is unsigned, Windows may show a warning. Click **"More info"** → **"Run anyway"** to proceed. This is normal for unsigned open-source apps.
 
 **Option B: Portable (no installation, no SmartScreen warning)**
-Download `EPUBShelf-2.5.0.exe`, double-click to run directly. No installation required.
+Download `EPUBShelf-2.6.0.exe`, double-click to run directly. No installation required.
 
 #### macOS
 
-Download `EPUBShelf-2.5.0-arm64.dmg` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.5.0), open it and drag the app to Applications.
+Download `EPUBShelf-2.6.0-arm64.dmg` from [GitHub Releases](https://github.com/ribaudequin/epub-library-manager/releases/tag/v2.6.0), open it and drag the app to Applications.
 
 The published build is **Apple silicon (arm64)**. There is no Intel `.dmg`.
 
@@ -110,7 +110,7 @@ The published build is **Apple silicon (arm64)**. There is no Intel `.dmg`.
 npm run dist
 ```
 
-The built AppImage appears in `dist/EPUBShelf-2.5.0.AppImage`.
+The built AppImage appears in `dist/EPUBShelf-2.6.0.AppImage`.
 
 ### Build for Windows
 
@@ -125,6 +125,14 @@ npm run dist:win:portable     # Portable .exe (no SmartScreen)
 npm run dist:all              # AppImage + NSIS + portable
 npm run dist:flatpak          # Flatpak dir build
 ```
+
+### What's new in v2.6.0
+
+- **🎨 Six new colour themes** — Settings → Appearance now lists eight themes: Dark, Light and six new ones — New Life, Digital Blade and Iron Hunt (dark), Frontline Eighty, Apothecary Diaries and Snow Angel (light). Names are pseudonyms and are translated in all four locales; the select is generated from one theme table and retranslates on a language change.
+- **♿ Contrast measured, not guessed** — new `npm run test:contrast` measures every text token on the page, card and hovered card, badge text on its tint, state fills, button labels, the notice border, the cover trough, the favourite star on its cover scrim, and checks ≥ 30° OKLCH hue separation between meaning colours and the accent. All eight themes pass, and the check runs in `check:ci` and in the release workflow.
+- **🔍 Bandua values tuned for AA** — only the Bandua Studio logo and the colours of the logo mark are fixed; the Dark and Light palettes were adjusted where contrast required it, and the six new palettes were measured against the same rules.
+- **⭐ Favourite button readable on light cards** — the gold `--fav` on white was about 1.6:1; new `--fav-button` uses a dark gold on light themes while the cover star keeps the gold over its scrim.
+- **🔧 Internal** — Version 2.6.0; 6 new keys × 4 locales (131 each); `test:contrast` added to both CI lists; the palette, states, favorites and preview Playwright scripts cover all eight themes and the EN/JA locale tests assert all eight option labels; the preview scroll check now really scrolls the page.
 
 ### What's new in v2.5.0
 
@@ -226,9 +234,10 @@ biblioteca/
 │   ├── test-volume.js         # Volume metadata tests
 │   ├── test-volume-preview.js # Hover preview (Playwright)
 │   ├── test-excerpt.js        # Chapter excerpt extraction
-│   ├── screenshot-favorites.js # Favorite star position + both themes (Playwright)
-│   ├── screenshot-palette.js  # Grid / detail / statistics, both themes
-│   ├── screenshot-states.js   # Series state badges side by side
+│   ├── check-contrast.js       # WCAG contrast + hue separation, all eight themes
+│   ├── screenshot-favorites.js # Favorite star position + all eight themes (Playwright)
+│   ├── screenshot-palette.js  # Grid / detail / statistics, all eight themes
+│   ├── screenshot-states.js   # Series state badges side by side, all eight themes
 │   └── generate-test-library.js
 ├── build/
 │   └── icon.png          # App icon (256×256)
@@ -284,7 +293,8 @@ npm install          # Install dependencies
 npm start            # Launch app in development mode
 npm test             # Run test suite (validate-modules.js)
 npm run lint         # Forbidden-module check worth adding to any change
-npm run test:favorites  # Favorite star checks + screenshots, both themes
+npm run test:contrast   # WCAG contrast + hue separation, all eight themes
+npm run test:favorites  # Favorite star checks + screenshots, all eight themes
 npm run test:excerpt    # Chapter excerpt extraction (synthetic + real volume 01s)
 npm run dist         # Build AppImage for Linux
 npm run dist:win     # Build NSIS installer for Windows

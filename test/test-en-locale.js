@@ -129,11 +129,17 @@ async function run() {
   }
 
   const themeOptions = await window.evaluate(() =>
-    [...document.querySelectorAll('#theme-select option')].map((o) => o.textContent)
+    [...document.querySelectorAll('#theme-select option')].map((o) => ({ value: o.value, label: o.textContent }))
   );
-  console.log(`Theme options: ${themeOptions.join(', ')}`);
-  if (!themeOptions.includes('Dark') || !themeOptions.includes('Light')) {
-    throw new Error(`Expected English theme options, got "${themeOptions.join(', ')}"`);
+  console.log(`Theme options: ${themeOptions.map((o) => o.label).join(', ')}`);
+  const expectedThemes = [
+    ['dark', 'Dark'], ['forest', 'New Life'], ['steel', 'Digital Blade'], ['iron', 'Iron Hunt'],
+    ['light', 'Light'], ['frontline', 'Frontline Eighty'], ['jade', 'Apothecary Diaries'],
+    ['snow', 'Snow Angel'],
+  ];
+  const gotThemes = themeOptions.map((o) => [o.value, o.label]);
+  if (JSON.stringify(gotThemes) !== JSON.stringify(expectedThemes)) {
+    throw new Error(`Expected English theme options ${JSON.stringify(expectedThemes)}, got ${JSON.stringify(gotThemes)}`);
   }
 
   const statsBtnAria = await window.getAttribute('#btn-stats', 'aria-label');

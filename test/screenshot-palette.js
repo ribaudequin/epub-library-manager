@@ -2,8 +2,9 @@
  * Palette Screenshot Capture for Biblioteca Epub
  *
  * Launches the real app against the test library through Playwright and captures
- * the grid, the series detail view and the statistics modal in both themes, so a
- * colour palette can be judged side by side. Run it again after a CSS change with
+ * the grid, the series detail view and the statistics modal in every theme from
+ * src/renderer/themes.js, so a colour palette can be judged side by side. Run
+ * it again after a CSS change with
  * a different tag to keep the before/after sets apart:
  *
  *   node test/screenshot-palette.js before
@@ -25,10 +26,11 @@ const TEST_LIBRARY = path.join(__dirname, 'test-library');
 const OUT_DIR = '/tmp/opencode';
 
 const TAG = (process.argv[2] || 'current').replace(/[^a-zA-Z0-9_-]/g, '-');
-const THEMES = ['dark', 'light'];
+// One shared list: every id in src/renderer/themes.js, no copy drift.
+const THEMES = require('../src/renderer/themes').THEMES.map((t) => t.id);
 
 // The palette is judged at a desktop size; the app's own 1200x800 default is too
-// cramped to show the layout differences between the two themes.
+// cramped to show the layout differences between the themes.
 const WINDOW_SIZE = { width: 1440, height: 900 };
 
 const CARD_TIMEOUT = 30000;

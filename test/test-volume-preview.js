@@ -20,6 +20,8 @@ const fs = require('fs');
 const MAIN_JS = path.join(__dirname, '..', 'src', 'main.js');
 const TEST_LIBRARY = path.join(__dirname, 'test-library');
 const OUT_DIR = '/tmp/opencode';
+// One shared list: every id in src/renderer/themes.js, no copy drift.
+const THEME_IDS = require('../src/renderer/themes').THEMES.map((t) => t.id);
 const WINDOW_SIZE = { width: 1440, height: 900 };
 const CARD_TIMEOUT = 30000;
 
@@ -88,6 +90,13 @@ async function hoverCover(window, index) {
   await sleep(450); // past the 220ms intent delay
 }
 
+async function setWindowSize(app, width, height) {
+  await app.evaluate(({ BrowserWindow }, size) => {
+    const win = BrowserWindow.getAllWindows()[0];
+    if (win && !win.isDestroyed()) win.setContentSize(size.width, size.height);
+  }, { width, height });
+}
+
 (async () => {
   const userDataDir = path.join(os.tmpdir(), 'epubshelf-preview-test-' + Date.now());
   fs.mkdirSync(userDataDir, { recursive: true });
@@ -98,10 +107,7 @@ async function hoverCover(window, index) {
   });
   const window = await app.firstWindow();
   await window.waitForLoadState('domcontentloaded');
-  await app.evaluate(({ BrowserWindow }, size) => {
-    const win = BrowserWindow.getAllWindows()[0];
-    if (win && !win.isDestroyed()) win.setContentSize(size.width, size.height);
-  }, WINDOW_SIZE);
+  await setWindowSize(app, WINDOW_SIZE.width, WINDOW_SIZE.height);
 
   try {
     const volumeCount = await openFirstSeriesWithVolumes(window);
@@ -163,12 +169,27 @@ async function hoverCover(window, index) {
     await sleep(250);
     check('popup reappears when the cover is refocused', (await previewState(window)).visible);
 
-    await window.evaluate(() => window.scrollBy(0, 400));
+    // At 1440x900 the detail page can fit the window exactly, so window.scrollBy()
+    // is a no-op and fires no scroll event. Shrink the window first so the page
+    // really scrolls, then restore it for the screenshots below.
+    await setWindowSize(app, WINDOW_SIZE.width, 520);
+    await sleep(400);
+    await window.locator('#volume-list img.volume-cover').first().focus();
+    await sleep(250);
+    const scrollBefore = await window.evaluate(() => window.scrollY);
+    await window.evaluate(() => window.scrollBy(0, 200));
     await sleep(200);
-    check('scrolling clears the popup', !(await previewState(window)).visible);
+    const scrollAfter = await window.evaluate(() => window.scrollY);
+    check('scrolling clears the popup', scrollAfter > scrollBefore && !(await previewState(window)).visible,
+      `scrollY ${scrollBefore} -> ${scrollAfter}`);
     await sleep(500);
     check('popup returns once scrolling stops and the cover is still focused',
       (await previewState(window)).visible);
+    // Drop focus before restoring the size: a resize reopens the preview for a
+    // focused cover, and the placeholder check below must start from hidden.
+    await window.evaluate(() => document.activeElement.blur());
+    await setWindowSize(app, WINDOW_SIZE.width, WINDOW_SIZE.height);
+    await sleep(400);
 
     // No sticky header above, no modal clipping: the preview must outrank the
     // z-index:10 header but stay under the z-index:100 modals.
@@ -214,7 +235,7 @@ async function hoverCover(window, index) {
     // --shadow is 0.35 alpha in dark but only 0.10 in light, so the popup's
     // separation from the background has to be judged per theme rather than
     // assumed from the dark one.
-    for (const theme of ['dark', 'light']) {
+    for (const theme of THEME_IDS) {
       // applyTheme() sets data-theme and data-mode together, saves the choice
       // and reports it to main; setting only data-theme leaves mode rules off.
       await window.evaluate((t) => window.applyTheme(t), theme);
