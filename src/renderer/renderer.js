@@ -344,10 +344,12 @@ function getPreferredTheme() {
   return localStorage.getItem('theme') || 'dark';
 }
 
+// data-theme and data-mode are written together by Themes.setThemeAttrs();
+// an unknown stored id falls back to dark.
 function applyTheme(theme) {
-  document.documentElement.setAttribute('data-theme', theme);
-  localStorage.setItem('theme', theme);
-  if (window.api && window.api.setWindowTheme) window.api.setWindowTheme(theme);
+  const applied = window.Themes.setThemeAttrs(theme);
+  localStorage.setItem('theme', applied);
+  if (window.api && window.api.setWindowTheme) window.api.setWindowTheme(applied);
   syncThemeSelect();
 }
 
@@ -356,7 +358,9 @@ function applyTheme(theme) {
 function syncThemeSelect() {
   const select = document.getElementById('theme-select');
   if (!select) return;
-  select.value = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  const current = document.documentElement.getAttribute('data-theme') || 'dark';
+  const known = [...select.options].some((o) => o.value === current);
+  select.value = known ? current : 'dark';
 }
 
 // === Statistics Dashboard ===

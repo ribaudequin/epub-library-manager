@@ -4,6 +4,7 @@ const fsp = require('fs/promises');
 const fs = require('fs');
 const crypto = require('crypto');
 const { scanLibrary, getMimeType, extractExcerpt } = require('./library');
+const Themes = require('./renderer/themes');
 const { loadState: loadStateFrom, saveState: saveStateTo, unlockSaves, isLocked, statePaths } = require('./state');
 const {
   buildExportView,
@@ -350,9 +351,9 @@ ipcMain.handle('app:getVersion', () => APP_VERSION);
 // launch flashes the wrong surface. The renderer calls this whenever the
 // theme changes; the value is remembered for the next start.
 ipcMain.on('theme:set-window-color', (_event, theme) => {
-  launchTheme = theme === 'light' ? 'light' : 'dark';
+  launchTheme = Themes.normalizeTheme(theme);
   if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.setBackgroundColor(WINDOW_BACKGROUND[launchTheme]);
+    mainWindow.setBackgroundColor(Themes.themeBg(launchTheme));
   }
 });
 
@@ -360,14 +361,11 @@ ipcMain.handle('shell:openExternal', async (_event, url) => {
   await shell.openExternal(url);
 });
 
-// Must match --bg in styles.css. Deep is the default theme; a light session
-// is only known once the renderer has read its stored preference, which is
-// after the window exists.
-const WINDOW_BACKGROUND = {
-  dark: '#0F2A2E',
-  light: '#F2F5EE',
-};
-let launchTheme = 'dark';
+// The background per theme lives in src/renderer/themes.js (each theme's bg,
+// which must match --bg in styles.css). Deep is the default theme; any other
+// theme is only known once the renderer has read its stored preference, which
+// is after the window exists, so a light-mode session still starts dark.
+let launchTheme = Themes.DEFAULT_THEME;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -379,7 +377,7 @@ function createWindow() {
     // --bg or the launch flashes the old surface. It was still the Tokyo
     // Night #1e1e2e after the palette change. A light session starts dark
     // and corrects itself the moment the renderer reports its stored theme.
-    backgroundColor: WINDOW_BACKGROUND[launchTheme],
+    backgroundColor: Themes.themeBg(launchTheme),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

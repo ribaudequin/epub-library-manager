@@ -184,9 +184,8 @@ async function setTheme(window, theme) {
   await window.evaluate((t) => {
     if (typeof window.applyTheme === 'function') {
       window.applyTheme(t);
-    } else {
-      document.documentElement.setAttribute('data-theme', t);
-      localStorage.setItem('theme', t);
+    } else if (window.Themes) {
+      window.Themes.setThemeAttrs(t);
     }
   }, theme);
   await sleep(120);

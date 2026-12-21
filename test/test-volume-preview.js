@@ -215,10 +215,9 @@ async function hoverCover(window, index) {
     // separation from the background has to be judged per theme rather than
     // assumed from the dark one.
     for (const theme of ['dark', 'light']) {
-      await window.evaluate((t) => {
-        document.documentElement.setAttribute('data-theme', t);
-        localStorage.setItem('theme', t);
-      }, theme);
+      // applyTheme() sets data-theme and data-mode together, saves the choice
+      // and reports it to main; setting only data-theme leaves mode rules off.
+      await window.evaluate((t) => window.applyTheme(t), theme);
       await sleep(200);
       await hoverCover(window, 0);
       const s = await previewState(window);
